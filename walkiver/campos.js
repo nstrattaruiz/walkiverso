@@ -36,7 +36,7 @@ export const GRUPOS_WALKIVER = [
     "todos": false,
     "sub": null,
     "cuantos": 2,
-    "valor": "Mis criaturas y objetos hechos a mano, con tienda y cursos."
+    "valor": "Mis criaturas y artefactos hechos a mano, con tienda y cursos."
    },
    {
     "clave": "WKV.barra.p1_boton",
@@ -288,7 +288,7 @@ export const GRUPOS_WALKIVER = [
     "todos": false,
     "sub": "Pregunta 2",
     "cuantos": 5,
-    "valor": "Creo arte multidisciplinario enfocado en esculturas estilo **Art Toys**, inspiradas en especies y objetos de fantasía oscura. Cada obra es única, original e irrepetible, pensada tanto desde lo estético como desde su valor funcional y coleccionable. Todas las piezas incluyen un certificado de autenticidad firmado.\n\nAdemás de mi trabajo escultórico, investigo y divulgo sobre mitología —con especial interés en la criptozoología—, comparto procesos creativos desde mi taller y desarrollo e-books mitológicos diseñados para acercar estas historias a un público contemporáneo."
+    "valor": "Creo arte multidisciplinario enfocado en esculturas estilo **Art Toys**, inspiradas en especies y artefactos de fantasía oscura. Cada obra es única, original e irrepetible, pensada tanto desde lo estético como desde su valor funcional y coleccionable. Todas las piezas incluyen un certificado de autenticidad firmado.\n\nAdemás de mi trabajo escultórico, investigo y divulgo sobre mitología —con especial interés en la criptozoología—, comparto procesos creativos desde mi taller y desarrollo e-books mitológicos diseñados para acercar estas historias a un público contemporáneo."
    },
    {
     "clave": "WKV.sobre.p3",

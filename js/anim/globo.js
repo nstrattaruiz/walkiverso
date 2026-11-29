@@ -1,7 +1,7 @@
 // Walkurio en la portada ("Dónde las criaturas cobran vida"): el planeta real, chico y liviano. Usa la superficie ya
 // calculada del planeta (img/walkurio/portada, sale de .dev/walkurio-portada.mjs) en vez de calcularla: una esfera
 // con su foto, nubes que se mueven, atmósfera y las dos lunas con sus mapas reales. Gira despacio y se puede girar
-// arrastrando; tocarlo lleva a Walkurio.
+// arrastrando; si Walkurio está publicado, tocarlo lleva ahí.
 // Para que la portada no se trabe: se arma recién cuando la sección se acerca a la pantalla, las imágenes se
 // decodifican fuera del hilo principal, los programas se preparan en paralelo y aparece con un fundido ya listo.
 // Las lunas orbitan dentro del lienzo: nunca se cortan contra el texto.
@@ -45,7 +45,7 @@ const LUNA = /* glsl */`
   }`;
 
 /**
- * @param lienzo un <canvas> (dentro del enlace a Walkurio)
+ * @param lienzo un <canvas> (dentro del enlace a Walkurio, o suelto si todavía no está publicado)
  * @returns función para detenerlo
  */
 export function globo(lienzo) {

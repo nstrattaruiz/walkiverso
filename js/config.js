@@ -1,8 +1,9 @@
 // Walkiverso · configuración de la web.
 // Acá se prende y apaga lo que la web muestra, y se indica cómo están cargados los productos en el panel.
 
-/** Walkurio (el planeta, /walkurio): con false la página sigue andando con la dirección, pero se saca del menú y del pie. */
-export const WALKURIO_PUBLICADO = true;
+/** Walkurio (el planeta, /walkurio): con false la página sigue andando con la dirección, pero nada lleva a ella:
+ *  se saca del menú, y en la portada y en la página de Walkiver queda como "Próximamente". */
+export const WALKURIO_PUBLICADO = false;
 
 /**
  * Cómo lee la web cada pieza desde el panel de la plataforma.

@@ -13,7 +13,7 @@ Los criterios están en un solo archivo: `js/secciones/reglas.js`. Los nombres q
 
 | Sección de la portada | Qué muestra | Si no hay nada marcado | Si no hay nada que mostrar |
 |---|---|---|---|
-| **Las creaciones** (dos puertas) | Cantidad disponible, especies y tres piezas de cada tipo | — | La puerta queda sin lista |
+| **Las creaciones** (dos puertas) | Nada si la puerta tiene foto propia; sin foto, tres piezas de cada tipo rotan de fondo | — | La puerta queda con un fondo de espera |
 | **Criaturas** | Hasta 4 criaturas: disponibles primero y, entre ellas, las últimas en llegar | — | La sección no aparece |
 | **Artefactos** | Igual, con artefactos | — | La sección no aparece |
 | **Duendes** | **Todos** los productos de especie `Duende`, con el contador de unidades disponibles y el sorteo | — | La sección no aparece |
@@ -103,7 +103,7 @@ info.content = { texts: { 'HERO.titulo': 'Arte, Magia *y* Folklore', 'FAQ.items'
 
 ### La lista de campos
 
-`panel/textos-walkiverso.json` trae **todos** los campos (hoy 190, en 23 grupos: 97 de la web y 93 de la página de Walkiver), ya ordenados como aparecen en la web,
+`panel/textos-walkiverso.json` trae **todos** los campos (hoy 194, en 23 grupos: 101 de la web y 93 de la página de Walkiver), ya ordenados como aparecen en la web,
 con clave, nombre legible, tipo y valor de fábrica. La pantalla del panel se puede dibujar sola a partir de ese archivo:
 un bloque por grupo, un campo por texto.
 

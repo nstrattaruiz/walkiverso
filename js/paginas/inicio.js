@@ -121,8 +121,8 @@ function activarFotosHero() {
 }
 
 /** Cabecera de sección: etiqueta, título y bajada, siempre centrados. */
-const cabecera = ({ sobre, titulo, texto, mayus }) => `
-  <header class="wk-cab wk-cab--centro${mayus ? ' wk-cab--mayus' : ''}" data-ver>
+const cabecera = ({ sobre, titulo, texto, ancha }) => `
+  <header class="wk-cab wk-cab--centro${ancha ? ' wk-cab--ancha' : ''}" data-ver>
     ${sobre ? `<span class="wk-sobre">${esc(sobre)}</span>` : ''}
     <h2 class="wk-titulo">${titulo}</h2>
     ${texto ? `<p class="wk-bajada">${esc(texto)}</p>` : ''}
@@ -219,31 +219,6 @@ function activarProceso() {
 }
 
 // ---------------------------------------------------------------- dónde las criaturas cobran vida
-/** Un territorio abstracto: curvas de nivel y luces sin nombre. No representa regiones reales de Walkurio. */
-function territorio() {
-  let semilla = 7;
-  const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
-  const isla = (cx, cy, R, niveles) => {
-    const f1 = azar() * 6.28, f2 = azar() * 6.28, f3 = azar() * 6.28;
-    return Array.from({ length: niveles }, (_, n) => {
-      const k = 1 - n / (niveles + 0.6);
-      const pts = Array.from({ length: 48 }, (_, i) => {
-        const a = (i / 48) * Math.PI * 2;
-        const r = R * k * (1 + 0.2 * Math.sin(3 * a + f1 + n * 0.25) + 0.11 * Math.sin(5 * a + f2) + 0.06 * Math.sin(9 * a + f3 - n * 0.4));
-        return `${(cx + Math.cos(a) * r * 1.25).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
-      });
-      return `<path d="M${pts.join('L')}Z" style="--n:${n}"/>`;
-    }).join('');
-  };
-  const luces = [[212, 168], [318, 262], [470, 150], [540, 318], [132, 318]];
-  return `
-  <svg class="wk-mapa" viewBox="0 0 680 460" role="img" aria-label="Representación abstracta de un territorio, con curvas de nivel y puntos de luz">
-    <g class="wk-mapa__curvas">${isla(250, 215, 150, 6)}${isla(505, 245, 105, 5)}${isla(120, 340, 60, 3)}</g>
-    <path class="wk-mapa__senda" d="M132 318 C 170 250, 190 200, 212 168 S 280 230, 318 262 S 420 190, 470 150 S 520 260, 540 318"/>
-    <g class="wk-mapa__luces">${luces.map(([x, y], i) => `<g style="--i:${i}"><circle class="wk-mapa__halo" cx="${x}" cy="${y}" r="14"/><circle cx="${x}" cy="${y}" r="3"/></g>`).join('')}</g>
-  </svg>`;
-}
-
 const universo = () => `
   <section class="wk-seccion wk-cielo wk-universo wk-con-raices" id="universo">
     ${raices()}
@@ -253,11 +228,14 @@ const universo = () => `
         <h2 class="wk-titulo">${T.SECCIONES.universo.titulo}</h2>
         <p class="wk-bajada">${esc(T.SECCIONES.universo.texto)}</p>
         <p class="wk-universo__pronto">${esc(T.SECCIONES.universo.pronto)}</p>
-        ${WALKURIO_PUBLICADO ? `<p class="wk-universo__ir"><a class="wk-btn wk-btn--tinta" href="/walkurio" data-link>${esc(T.SECCIONES.universo.cta)} ${flecha}</a></p>` : ''}
+        <p class="wk-universo__ir">${WALKURIO_PUBLICADO
+          ? `<a class="wk-btn wk-btn--tinta" href="/walkurio" data-link>${esc(T.SECCIONES.universo.cta)} ${flecha}</a>`
+          : `<span class="wk-universo__proximo">${esc(T.SECCIONES.universo.ctaPronto)}</span>`}</p>
       </div>
       ${WALKURIO_PUBLICADO
         ? `<a class="wk-universo__mundo" href="/walkurio" data-link data-ver style="--d:1" aria-label="${esc(T.SECCIONES.universo.cta)}"><canvas class="wk-universo__globo" aria-hidden="true"></canvas><span class="wk-universo__pista" aria-hidden="true">Arrastrá para girarlo · Tocá para entrar</span></a>`
-        : `<div class="wk-universo__mapa" data-ver style="--d:1">${territorio()}</div>`}
+        // Sin publicar, el planeta se ve y se puede girar, pero no lleva a ningún lado
+        : `<div class="wk-universo__mundo" data-ver style="--d:1"><canvas class="wk-universo__globo" aria-hidden="true"></canvas><span class="wk-universo__pista" aria-hidden="true">Arrastrá para girarlo</span></div>`}
     </div>
   </section>`;
 
@@ -438,13 +416,13 @@ export async function inicio() {
     ${cinta()}
     <section class="wk-seccion wk-blanco wk-creaciones" id="creaciones">
       <div class="wk-cont">
-        ${cabecera({ sobre: T.CREACIONES.sobre, titulo: esc(T.CREACIONES.titulo), texto: T.CREACIONES.texto, mayus: true })}
+        ${cabecera({ sobre: T.CREACIONES.sobre, titulo: esc(T.CREACIONES.titulo), texto: T.CREACIONES.texto, ancha: true })}
       </div>
       <div class="wk-cont wk-cont--ancho">${puertas(criaturas, artefactos)}</div>
     </section>
 
-    ${vitrina({ id: 'criaturas', tema: 'wk-cielo', raiz: true, piezas: filaCriaturas, mayus: true, sobre: S.criaturas.sobre, titulo: esc(S.criaturas.titulo), texto: S.criaturas.texto, enlace: { href: '/tienda?tipo=criatura', texto: S.criaturas.cta } })}
-    ${vitrina({ id: 'artefactos', tema: 'wk-blanco', raiz: true, piezas: filaArtefactos, mayus: true, sobre: S.artefactos.sobre, titulo: esc(S.artefactos.titulo), texto: S.artefactos.texto, enlace: { href: '/tienda?tipo=artefacto', texto: S.artefactos.cta } })}
+    ${vitrina({ id: 'criaturas', tema: 'wk-cielo', raiz: true, piezas: filaCriaturas, ancha: true, sobre: S.criaturas.sobre, titulo: esc(S.criaturas.titulo), texto: S.criaturas.texto, enlace: { href: '/tienda?tipo=criatura', texto: S.criaturas.cta } })}
+    ${vitrina({ id: 'artefactos', tema: 'wk-blanco', raiz: true, piezas: filaArtefactos, ancha: true, sobre: S.artefactos.sobre, titulo: esc(S.artefactos.titulo), texto: S.artefactos.texto, enlace: { href: '/tienda?tipo=artefacto', texto: S.artefactos.cta } })}
     ${duendes(losDuendes)}
     ${vitrina({ id: 'destacadas', tema: 'wk-noche wk-isla', clase: 'wk-destacadas', raiz: true, piezas: destacadas, sobre: S.destacadas.sobre, titulo: S.destacadas.titulo, texto: S.destacadas.texto })}
 
@@ -488,7 +466,7 @@ export async function inicio() {
     <section class="wk-seccion wk-papel wk-academia-franja wk-con-raices" id="academia">
       ${raices()}
       <div class="wk-cont">
-        ${cabecera({ sobre: T.ACADEMIA.sobre, titulo: esc(T.ACADEMIA.titulo), texto: `${T.ACADEMIA.subtitulo} ${T.ACADEMIA.texto}`, mayus: true })}
+        ${cabecera({ sobre: T.ACADEMIA.sobre, titulo: esc(T.ACADEMIA.titulo), texto: `${T.ACADEMIA.subtitulo} ${T.ACADEMIA.texto}`, ancha: true })}
         ${filaCursos(cursos.slice(0, 3), todo)}
         ${verMas({ href: '/cursos', texto: T.ACADEMIA.cta })}
       </div>

@@ -14,7 +14,7 @@ const textoDe = (html) => { const d = document.createElement('div'); d.innerHTML
 /** Tarjeta de un curso. `piezas` es el catálogo: de ahí salen la imagen, el nivel y la duración. */
 export function tarjetaCurso(c, piezas, i = 0) {
   const pz = piezas.find((x) => x.handle === c.product?.handle);
-  const datos = [pz?.nivel, pz?.duracion || `${c.lessonCount} lecciones`].filter(Boolean);
+  const datos = [pz?.nivel, pz?.duracion || `${c.lessonCount} ${c.lessonCount === 1 ? 'lección' : 'lecciones'}`].filter(Boolean);
   return `
   <article class="wk-curso" data-ver style="--d:${i % 3}">
     <a href="/curso/${encodeURIComponent(c.slug)}" data-link aria-label="${esc(`Ver curso: ${c.title}`)}">
@@ -44,8 +44,13 @@ export const cursoPronto = (n, i = 0) => `
       </div>
     </div>
   </article>`;
-/** Los cursos y, si son menos de 3, los lugares de los que vienen. */
-export const filaCursos = (lista, piezas) => `<div class="wk-cursos">${lista.map((c, i) => tarjetaCurso(c, piezas, i)).join('')}${Array.from({ length: Math.max(0, 3 - lista.length) }, (_, k) => cursoPronto(lista.length + k + 1, lista.length + k)).join('')}</div>`;
+/**
+ * Con 2 cursos o más: la fila, y los lugares de los que vienen hasta completar 3.
+ * Con uno solo: ese curso en una tarjeta ancha y el aviso de que vienen más.
+ */
+export const filaCursos = (lista, piezas) => (lista.length < 2
+  ? `<div class="wk-cursos wk-cursos--uno">${lista.length ? tarjetaCurso(lista[0], piezas) : cursoPronto(1)}</div>${lista.length ? `<p class="wk-cursos__mas" data-ver>${esc(ACADEMIA.mas)}</p>` : ''}`
+  : `<div class="wk-cursos">${lista.map((c, i) => tarjetaCurso(c, piezas, i)).join('')}${Array.from({ length: Math.max(0, 3 - lista.length) }, (_, k) => cursoPronto(lista.length + k + 1, lista.length + k)).join('')}</div>`);
 
 export async function academia() {
   titular(ACADEMIA.titulo);
@@ -59,7 +64,7 @@ export async function academia() {
       <span class="wk-ramas wk-academia__rama" aria-hidden="true"></span>
       <div class="wk-cont wk-academia__cab">
         <span class="wk-sobre" data-ver>${esc(ACADEMIA.texto.endsWith('.') ? ACADEMIA.texto.slice(0, -1) : ACADEMIA.texto)}</span>
-        <h1 class="wk-titulo wk-titulo--mayus" data-ver style="--d:1">${esc(ACADEMIA.titulo)}</h1>
+        <h1 class="wk-titulo" data-ver style="--d:1">${esc(ACADEMIA.titulo)}</h1>
         <p class="wk-bajada" data-ver style="--d:2">${esc(ACADEMIA.subtitulo)}</p>
       </div>
     </section>

@@ -127,7 +127,7 @@ body.wkv {
 
 .wkv-section {
   position: relative;
-  padding-block: clamp(80px, 11vw, 160px);
+  padding-block: clamp(44px, 5.4vw, 80px);
 }
 
 /* ---------- Tipografía ---------- */

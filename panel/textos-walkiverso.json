@@ -205,7 +205,7 @@
      "clave": "SECCIONES.artefactos.texto",
      "etiqueta": "Texto",
      "tipo": "texto-largo",
-     "valor": "Objetos mágicos, decorativos y/o funcionales, nacidos de historias que todavía no terminamos de contar."
+     "valor": "Artefactos mágicos, decorativos y/o funcionales, nacidos de historias que todavía no terminamos de contar."
     },
     {
      "sub": "Artefactos",
@@ -307,6 +307,13 @@
     },
     {
      "sub": "Dónde las criaturas cobran vida",
+     "clave": "SECCIONES.universo.ctaPronto",
+     "etiqueta": "Texto en lugar del botón (mientras no esté disponible)",
+     "tipo": "texto",
+     "valor": "Próximamente"
+    },
+    {
+     "sub": "Dónde las criaturas cobran vida",
      "clave": "SECCIONES.universo.texto",
      "etiqueta": "Texto",
      "tipo": "texto",
@@ -343,7 +350,7 @@
       },
       {
        "titulo": "Un artefacto",
-       "texto": "Un objeto mágico decorativo y/o funcional.",
+       "texto": "Un artefacto mágico decorativo y/o funcional.",
        "cta": "Ver artefactos"
       }
      ]
@@ -528,7 +535,7 @@
       },
       {
        "nombre": "Personalidad",
-       "texto": "Un gesto, una postura: ahí deja de ser un objeto.",
+       "texto": "Un gesto, una postura: ahí deja de ser un artefacto.",
        "imagen": ""
       },
       {
@@ -806,7 +813,7 @@
      "clave": "DESEO.texto",
      "etiqueta": "Texto",
      "tipo": "texto",
-     "valor": "Tus ideas pueden inspirar a las próximas criaturas y objetos del taller."
+     "valor": "Tus ideas pueden inspirar a las próximas criaturas y artefactos del taller."
     },
     {
      "sub": null,
@@ -836,7 +843,7 @@
      "valor": [
       {
        "q": "¿Cómo funcionan las solicitudes?",
-       "a": "A través de este formulario podés enviarnos una solicitud para futuras creaciones del Walkiverso.\n\nCada creación es única: las criaturas se desarrollan por **personajes** y los objetos por **diseños**. Por ese motivo no realizamos encargos personalizados ni aceptamos pagos anticipados.\n\nEstos aportes nos ayudan a entender qué creaciones despiertan más interés dentro de la comunidad."
+       "a": "A través de este formulario podés enviarnos una solicitud para futuras creaciones del Walkiverso.\n\nCada creación es única: las criaturas se desarrollan por **personajes** y los artefactos por **diseños**. Por ese motivo no realizamos encargos personalizados ni aceptamos pagos anticipados.\n\nEstos aportes nos ayudan a entender qué creaciones despiertan más interés dentro de la comunidad."
       },
       {
        "q": "¿Qué pasa con las solicitudes?",
@@ -887,6 +894,13 @@
      "etiqueta": "Texto",
      "tipo": "texto",
      "valor": "Aprendé en el taller de Walkiver."
+    },
+    {
+     "sub": null,
+     "clave": "ACADEMIA.mas",
+     "etiqueta": "Aviso cuando hay un solo curso",
+     "tipo": "texto",
+     "valor": "Próximamente más cursos"
     }
    ]
   },
@@ -1587,7 +1601,7 @@
      "etiqueta": "Proyecto 1: texto",
      "tipo": "texto",
      "sub": null,
-     "valor": "Mis criaturas y objetos hechos a mano, con tienda y cursos."
+     "valor": "Mis criaturas y artefactos hechos a mano, con tienda y cursos."
     },
     {
      "clave": "WKV.barra.p1_boton",
@@ -1751,7 +1765,7 @@
      "etiqueta": "Respuesta 2",
      "tipo": "parrafos",
      "sub": "Pregunta 2",
-     "valor": "Creo arte multidisciplinario enfocado en esculturas estilo **Art Toys**, inspiradas en especies y objetos de fantasía oscura. Cada obra es única, original e irrepetible, pensada tanto desde lo estético como desde su valor funcional y coleccionable. Todas las piezas incluyen un certificado de autenticidad firmado.\n\nAdemás de mi trabajo escultórico, investigo y divulgo sobre mitología —con especial interés en la criptozoología—, comparto procesos creativos desde mi taller y desarrollo e-books mitológicos diseñados para acercar estas historias a un público contemporáneo."
+     "valor": "Creo arte multidisciplinario enfocado en esculturas estilo **Art Toys**, inspiradas en especies y artefactos de fantasía oscura. Cada obra es única, original e irrepetible, pensada tanto desde lo estético como desde su valor funcional y coleccionable. Todas las piezas incluyen un certificado de autenticidad firmado.\n\nAdemás de mi trabajo escultórico, investigo y divulgo sobre mitología —con especial interés en la criptozoología—, comparto procesos creativos desde mi taller y desarrollo e-books mitológicos diseñados para acercar estas historias a un público contemporáneo."
     },
     {
      "clave": "WKV.sobre.p3",

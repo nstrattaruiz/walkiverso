@@ -24,7 +24,7 @@
   /* ---- Forma y ritmo ---- */
   --wk-ancho: 1240px;
   --wk-x: clamp(18px, 4vw, 56px);
-  --wk-seccion: clamp(56px, 7.5vw, 104px);
+  --wk-seccion: clamp(38px, 4.2vw, 60px);
   --wk-radio: 20px;
   --wk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -117,7 +117,7 @@ main { display: block; min-height: 70svh; outline: none; }
 .wk-cont--angosto { --wk-ancho: 860px; }
 .wk-seccion { position: relative; padding-block: var(--wk-seccion); }
 .wk-seccion--corta { padding-block: clamp(48px, 6vw, 80px); }
-.wk-cab { display: grid; gap: 16px; margin-bottom: clamp(28px, 4vw, 52px); }
+.wk-cab { display: grid; gap: 16px; margin-bottom: clamp(22px, 2.6vw, 36px); }
 .wk-cab--fila { grid-template-columns: 1fr auto; align-items: end; }
 .wk-cab--centro { justify-items: center; text-align: center; }
 .wk-pagina { padding-top: clamp(112px, 12vw, 150px); }

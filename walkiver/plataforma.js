@@ -28,7 +28,20 @@ function aplicarTextos(textos) {
     }
   }
 }
-tienda.info().then((i) => aplicarTextos(i.content?.texts)).catch(() => {});
+
+// Mientras Walkurio no esté publicado (js/config.js), nada de esta página lleva al planeta: se saca del menú
+// y su tarjeta de Proyectos queda sin enlace, con "Próximamente" en el botón.
+const { WALKURIO_PUBLICADO } = await import('../js/config.js');
+function apagarWalkurio() {
+  if (WALKURIO_PUBLICADO) return;
+  document.querySelectorAll('a[href="/walkurio"]').forEach((a) => {
+    if (!a.matches('.wkv-project')) { (a.closest('li') ?? a).remove(); return; }
+    a.removeAttribute('href');
+    const boton = a.querySelector('.wkv-btn');
+    if (boton) boton.textContent = 'Próximamente';
+  });
+}
+tienda.info().then((i) => aplicarTextos(i.content?.texts)).catch(() => {}).finally(apagarWalkurio);
 
 // En GitHub Pages la web vive en una subcarpeta (/repo): los enlaces absolutos (/tienda, /walkiver/…) se ajustan
 const BASE = /\.github\.io$/.test(location.hostname) ? `/${location.pathname.split('/')[1]}` : '';

@@ -26,7 +26,7 @@ export const GRUPOS = {
 
 /** Nombres legibles de cada campo, para el panel. */
 const ETIQUETAS = {
-  sobre: 'Etiqueta sobre el título', titulo: 'Título', subtitulo: 'Subtítulo', texto: 'Texto', cta: 'Texto del botón', pista: 'Pista bajo el hero',
+  sobre: 'Etiqueta sobre el título', titulo: 'Título', subtitulo: 'Subtítulo', texto: 'Texto', cta: 'Texto del botón', ctaPronto: 'Texto en lugar del botón (mientras no esté disponible)', mas: 'Aviso cuando hay un solo curso', pista: 'Pista bajo el hero',
   imagenes: 'Fotos de fondo', imagen: 'Imagen', items: 'Elementos', pasos: 'Pasos', q: 'Pregunta', a: 'Respuesta', nombre: 'Nombre', pais: 'País',
   pieza: 'Pieza adquirida', comentario: 'Comentario', bio: 'Biografía (párrafos)', videos: 'Videos', url: 'Enlace', video: 'Video (archivo .mp4)',
   enlace: 'Enlace al reel', poster: 'Portada del reel', etiqueta: 'Etiqueta', lema: 'Lema', orbe: 'Texto junto al orbe', despierta: 'Texto al completar',

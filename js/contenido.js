@@ -47,10 +47,10 @@ export const DUENDES = {
 export const DESEO = {
   sobre: 'Solicitudes',
   titulo: 'Pedile un deseo al Walkiverso',
-  texto: 'Tus ideas pueden inspirar a las próximas criaturas y objetos del taller.',
+  texto: 'Tus ideas pueden inspirar a las próximas criaturas y artefactos del taller.',
   cta: 'Solicitar una creación',
   items: [
-    { q: '¿Cómo funcionan las solicitudes?', a: '<p>A través de este formulario podés enviarnos una solicitud para futuras creaciones del Walkiverso.</p><p>Cada creación es única: las criaturas se desarrollan por <strong>personajes</strong> y los objetos por <strong>diseños</strong>. Por ese motivo no realizamos encargos personalizados ni aceptamos pagos anticipados.</p><p>Estos aportes nos ayudan a entender qué creaciones despiertan más interés dentro de la comunidad.</p>' },
+    { q: '¿Cómo funcionan las solicitudes?', a: '<p>A través de este formulario podés enviarnos una solicitud para futuras creaciones del Walkiverso.</p><p>Cada creación es única: las criaturas se desarrollan por <strong>personajes</strong> y los artefactos por <strong>diseños</strong>. Por ese motivo no realizamos encargos personalizados ni aceptamos pagos anticipados.</p><p>Estos aportes nos ayudan a entender qué creaciones despiertan más interés dentro de la comunidad.</p>' },
     { q: '¿Qué pasa con las solicitudes?', a: '<p>Las leemos todas. No se responden una por una ni garantizan que la pieza se realice, pero las ideas que más se repiten suelen inspirar futuras creaciones.</p>' },
     { q: '¿Cómo enterarte si llega una nueva pieza?', a: '<p>Las nuevas piezas se anuncian en la tienda y en nuestras redes.</p>' },
   ],
@@ -58,7 +58,7 @@ export const DESEO = {
 
 export const SECCIONES = {
   criaturas: { sobre: 'Tienda', titulo: 'Criaturas', texto: 'Seres con nombre, historia y personalidad.', cta: 'Ver todas las criaturas' },
-  artefactos: { sobre: 'Tienda', titulo: 'Artefactos', texto: 'Objetos mágicos, decorativos y/o funcionales, nacidos de historias que todavía no terminamos de contar.', cta: 'Ver todos los artefactos' },
+  artefactos: { sobre: 'Tienda', titulo: 'Artefactos', texto: 'Artefactos mágicos, decorativos y/o funcionales, nacidos de historias que todavía no terminamos de contar.', cta: 'Ver todos los artefactos' },
   destacadas: {
     sobre: 'Disponibles hoy',
     titulo: 'No las dejes <em>escapar</em>',
@@ -72,11 +72,12 @@ export const SECCIONES = {
     pronto: 'Un territorio en desarrollo',
     titulo: 'Dónde las criaturas <em>cobran vida</em>',
     cta: 'Explorar Walkurio',
+    ctaPronto: 'Próximamente',   // en lugar del botón, mientras Walkurio no esté publicado (js/config.js)
     texto: 'Un universo que crece con cada criatura, cada historia y cada nueva creación.',
   },
   diferencia: [
     { titulo: 'Una criatura', texto: 'Un ser con nombre, historia y personalidad.', icono: 'i-ojo', cta: 'Ver criaturas', href: '/tienda?tipo=criatura' },
-    { titulo: 'Un artefacto', texto: 'Un objeto mágico decorativo y/o funcional.', icono: 'i-sello', cta: 'Ver artefactos', href: '/tienda?tipo=artefacto' },
+    { titulo: 'Un artefacto', texto: 'Un artefacto mágico decorativo y/o funcional.', icono: 'i-sello', cta: 'Ver artefactos', href: '/tienda?tipo=artefacto' },
   ],
   tienda: { sobre: 'Tienda', titulo: 'Todas las criaturas y artefactos disponibles' },
 };
@@ -95,7 +96,7 @@ export const PROCESO = {
     { nombre: 'Diseño', texto: 'Se define cómo se ve y qué la vuelve reconocible.', imagen: '' },
     { nombre: 'Materiales', texto: 'Cartón, telas, alambre, hilos y materiales recuperados.', imagen: '' },
     { nombre: 'Detalles', texto: 'Texturas, color y pequeñas marcas que cuentan su pasado.', imagen: '' },
-    { nombre: 'Personalidad', texto: 'Un gesto, una postura: ahí deja de ser un objeto.', imagen: '' },
+    { nombre: 'Personalidad', texto: 'Un gesto, una postura: ahí deja de ser un artefacto.', imagen: '' },
     { nombre: 'Criatura', texto: 'Abre los ojos. Ya tiene nombre.', imagen: '' },
   ],
 };
@@ -149,6 +150,7 @@ export const ACADEMIA = {
   titulo: 'Academia Walkiverso',
   subtitulo: 'El lugar donde nacen los monstruos.',
   texto: 'Aprendé en el taller de Walkiver.',
+  mas: 'Próximamente más cursos',   // se muestra cuando hay un solo curso
 };
 
 export const FICHA = {

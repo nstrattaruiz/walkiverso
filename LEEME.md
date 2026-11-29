@@ -87,8 +87,9 @@ en la plataforma los productos se cargan en el panel.
 ## Walkurio: el planeta
 
 `/walkurio` es un planeta en 3D con dos lunas: se llega desde el espacio, se gira arrastrando, se acerca con la rueda
-o pellizcando y se entra por zonas (y dentro de cada zona, a otras), también en las lunas. Está en el menú
-(`WALKURIO_PUBLICADO = true` en `js/config.js`; con `false` se saca del menú y solo se entra con la dirección).
+o pellizcando y se entra por zonas (y dentro de cada zona, a otras), también en las lunas. Hoy está **sin publicar**
+(`WALKURIO_PUBLICADO = false` en `js/config.js`): no está en el menú, en la portada el planeta gira pero no lleva a ningún lado, en la
+página de Walkiver dice "Próximamente", y solo se entra con la dirección. Con `true` vuelven todos los enlaces.
 
 | Archivo | Qué hace |
 |---|---|
@@ -195,7 +196,7 @@ cargan en el panel (producto); las demás van en `img/` y su ruta se escribe en 
 - **Favoritos:** el corazón guarda piezas en el navegador del visitante (`/favoritos`). No usa la plataforma: es por dispositivo y sin cuenta.
 - **Duendes:** la sección de la portada muestra la especie indicada en `contenido.js` → `DUENDES.especie`, cuenta las unidades disponibles y sortea una pieza disponible al azar.
 - **Pedile un deseo** (`js/secciones/deseo.js`): la solicitud va pidiendo una cosa por vez dentro de la sección y llega al panel → Mensajes con asunto "Deseo al Walkiverso". Las respuestas II y III son provisorias (`contenido.js` → `DESEO`). La imagen de referencia se sube con `tienda.archivos.subir` (JPG, PNG o WEBP, hasta 6 MB) y llega en el mail del mensaje.
-- **Las creaciones** (`js/secciones/puertas.js`): dos puertas que rotan sus piezas de fondo y, al acercarse, muestran especies y piezas.
+- **Las creaciones** (`js/secciones/puertas.js`): dos puertas con su foto, título, texto y botón; la que se mira se agranda.
 - **Magia en movimiento** (`js/secciones/reels.js`): los reels se cargan en `contenido.js` → `REELS` (`video`: archivo .mp4 en la carpeta, hasta 25 MB; o `enlace` a Instagram; `poster`: portada vertical 9:16, 720 × 1280 px). Sin video ni enlace, la tarjeta dice "Muy pronto". Los videos arrancan sin sonido.
 - **Tratamiento de las fotos** (hero y puertas): no se editan los archivos; el CSS les baja apenas la saturación, les suma un tinte azul de la paleta, grano fino y viñeta, para que se integren y no resalten. Se ajusta en `css/wk-forma.css` ("Fotos: integradas a la paleta").
 - **Fondo de las puertas:** `contenido.js` → `CREACIONES.criaturas.imagen` y `.artefactos.imagen`. Sin imagen, el fondo rota entre las piezas.

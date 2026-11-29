@@ -157,15 +157,7 @@
 .wk-universo__grilla { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(24px, 4vw, 60px); align-items: center; }
 .wk-universo .wk-cab { margin: 0; }
 .wk-universo__pronto { display: inline-flex; align-items: center; gap: 10px; justify-self: start; margin-top: 6px; padding: 8px 16px; border: 1px dashed rgb(143 197 255 / 0.4); border-radius: 999px; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--white-muted); }
-.wk-universo__mapa { -webkit-mask: radial-gradient(closest-side, #000 62%, transparent); mask: radial-gradient(closest-side, #000 62%, transparent); }
-.wk-mapa { width: 100%; height: auto; overflow: visible; }
-.wk-mapa__curvas path { fill: rgb(143 197 255 / 0.025); stroke: rgb(143 197 255 / calc(0.5 - var(--n) * 0.05)); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.wk-mapa__senda { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1.2; stroke-dasharray: 2 9; stroke-linecap: round; animation: wk-senda 30s linear infinite; }
-@keyframes wk-senda { to { stroke-dashoffset: -220; } }
-.wk-mapa__luces circle { fill: var(--white); }
-.wk-mapa__luces .wk-mapa__halo { fill: rgb(143 197 255 / 0.35); transform-box: fill-box; transform-origin: center; animation: wk-halo 3.6s ease-out infinite; animation-delay: calc(var(--i) * -0.7s); }
-@keyframes wk-halo { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
-@media (max-width: 899px) { .wk-universo__grilla { grid-template-columns: 1fr; } .wk-universo__mapa { margin-top: -10px; } }
+@media (max-width: 899px) { .wk-universo__grilla { grid-template-columns: 1fr; } }
 
 /* ---- Voces del Walkiverso ---- */
 .wk-voz { position: relative; margin: 0; display: grid; align-content: space-between; gap: 24px; padding: clamp(22px, 2.6vw, 34px); border: 1px solid var(--linea); border-radius: 24px; background: var(--sup); }
