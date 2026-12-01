@@ -1141,7 +1141,7 @@ html.wk-sin-carga .wk-carga { display: none; }
 @media (max-width: 749px) { .wk-curso--pronto > div { grid-template-rows: none; grid-template-columns: 34% 1fr; } }
 .wk-curso--pronto .wk-curso__datos span { border-style: dashed; }
 /* Contacto: el taller, email, WhatsApp y redes en tarjetitas debajo del texto */
-.wk-contacto__datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.wk-contacto__datos { gap: 10px; }
 .wk-contacto__datos > .wk-contacto__tarjeta { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 16px; background: var(--sup, #fff); color: inherit; text-decoration: none; font-size: 0.92rem; line-height: 1.35; transition: border-color 0.25s, transform 0.3s var(--wk-ease); }
 a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translateY(-2px); }
 .wk-contacto__tarjeta small { display: block; margin-bottom: 3px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acento); }
@@ -1151,7 +1151,6 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
 .wk-contacto__redes a { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--linea); border-radius: 50%; color: var(--acento); }
 .wk-contacto__redes a:hover { background: var(--acento); color: var(--white); }
 .wk-contacto__redes svg { width: 15px; height: 15px; }
-@media (max-width: 499px) { .wk-contacto__datos { grid-template-columns: 1fr; } }
 
 /* =========================================================
    Menú grande de la Tienda: Criaturas / Artefactos, especies con foto y cantidad, y la pieza más nueva
@@ -1231,3 +1230,36 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
   .wk-cursos--uno .wk-curso__info { align-content: center; gap: 14px; padding: clamp(24px, 3.2vw, 48px); }
   .wk-cursos--uno .wk-curso .wk-titulo--s { font-size: clamp(1.7rem, 2.8vw, 2.4rem); }
 }
+
+/* =========================================================
+   Contacto: la noche, la mano de luces (js/anim/constelacion.js) y la carta
+   ========================================================= */
+.wk-contacto.wk-pagina { padding-top: clamp(84px, 7vw, 104px); }
+.wk-contacto__bloque { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 72px); padding: clamp(28px, 3.6vw, 60px) clamp(28px, 5.4vw, 110px); border-radius: var(--wk-bloque); background: radial-gradient(52% 62% at 28% 62%, rgb(28 90 166 / 0.62), transparent 72%), radial-gradient(40% 50% at 100% 0%, rgb(18 59 120 / 0.75), transparent 70%), linear-gradient(160deg, var(--blue-deep), var(--blue-night) 78%); }
+.wk-con-raices > .wk-contacto__luces { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.wk-contacto .wk-contacto__bloque > .wk-raiz { height: min(88%, 660px); opacity: 0.75; background: linear-gradient(180deg, #2F6FC4, var(--blue-mid) 60%, var(--blue)); }
+.wk-contacto__escena { display: grid; justify-items: center; gap: clamp(10px, 1.4vw, 20px); text-align: center; }
+.wk-contacto__escena .wk-cab { justify-items: center; margin: 0; }
+.wk-contacto__escena .wk-bajada { max-width: 46ch; text-wrap: balance; }
+.wk-contacto__mano { position: relative; width: min(100%, 420px); aspect-ratio: 1; }
+/* Detrás de las luces, la silueta apenas insinuada: gana luz con cada dato completo */
+.wk-contacto__mano::before { content: ''; position: absolute; inset: 2%; background: linear-gradient(200deg, var(--blue-glow), var(--blue-light)); -webkit-mask: url('../img/mano.png') center / contain no-repeat; mask: url('../img/mano.png') center / contain no-repeat; opacity: 0.13; transition: opacity 1.4s ease; }
+[data-nivel='1'] .wk-contacto__mano::before { opacity: 0.18; }
+[data-nivel='2'] .wk-contacto__mano::before { opacity: 0.24; }
+[data-nivel='3'] .wk-contacto__mano::before { opacity: 0.34; }
+.wk-contacto__pista { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 9px 18px; border: 1px solid rgb(143 197 255 / 0.28); border-radius: 999px; background: rgb(4 15 38 / 0.55); font-size: 0.92rem; color: var(--white-muted); }
+.wk-contacto__pista i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-glow); box-shadow: 0 0 12px 3px rgb(143 197 255 / 0.55); animation: wk-titilar 1.6s ease-in-out infinite alternate; }
+/* La carta: cada campo se enciende al escribir y, con todo completo, también el botón */
+.wk-contacto__form { align-content: center; padding: clamp(22px, 2.8vw, 44px); box-shadow: 0 0 0 1px rgb(143 197 255 / 0.3), 0 0 90px -14px rgb(76 142 217 / 0.6); transition: box-shadow 0.9s ease; }
+.wk-contacto__form:focus-within { box-shadow: 0 0 0 1px rgb(143 197 255 / 0.65), 0 0 120px -6px rgb(76 142 217 / 0.85); }
+.wk-contacto__form textarea { min-height: 180px; }
+.wk-contacto__form :is(input, textarea):focus { box-shadow: 0 0 0 3px rgb(76 142 217 / 0.24), 0 0 26px rgb(76 142 217 / 0.38); }
+.wk-contacto__form.is-lista .wk-btn { animation: wk-lista 2.2s ease-in-out infinite alternate; }
+@keyframes wk-lista { from { box-shadow: 0 0 0 0 rgb(76 142 217 / 0); } to { box-shadow: 0 0 30px 4px rgb(76 142 217 / 0.65); } }
+.wk-contacto__datos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); margin-top: clamp(12px, 1.4vw, 20px); }
+@media (max-width: 999px) {
+  .wk-contacto__bloque { grid-template-columns: minmax(0, 1fr); padding-inline: clamp(14px, 4vw, 40px); }
+  .wk-contacto__mano { width: min(72%, 260px); }
+  .wk-contacto .wk-contacto__bloque > .wk-raiz { top: 20px; translate: none; height: 300px; opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) { .wk-contacto__pista i, .wk-contacto__form.is-lista .wk-btn { animation: none; } }

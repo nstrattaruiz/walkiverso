@@ -123,15 +123,12 @@
 
 /* ---- Contacto ---- */
 .wk-contacto { position: relative; overflow: hidden; }
-.wk-contacto__rama { left: 0; top: 10%; height: 80%; }
-.wk-contacto__grilla { position: relative; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 6vw, 90px); align-items: start; }
 .wk-contacto__form { padding: clamp(22px, 3vw, 38px); border: 1px solid var(--linea); border-radius: 26px; background: var(--white); box-shadow: 0 40px 70px -50px rgb(7 26 61 / 0.5); }
 .wk-contacto__form .wk-btn { justify-self: start; }
 .wk-contacto__datos { display: grid; gap: 12px; margin-top: 10px; }
 .wk-contacto__datos > * { display: flex; align-items: center; gap: 12px; margin: 0; text-decoration: none; }
 .wk-contacto__datos a:hover { color: var(--acento); }
 .wk-contacto__datos svg { flex: none; width: 20px; height: 20px; color: var(--acento); }
-@media (max-width: 899px) { .wk-contacto__grilla { grid-template-columns: 1fr; } }
 
 /* ---- Cuenta ---- */
 .wk-cuenta { display: grid; gap: 22px; }

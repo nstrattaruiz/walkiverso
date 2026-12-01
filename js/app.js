@@ -149,7 +149,7 @@ async function ruta() {
     else if (seccion === 'carrito' && valor === 'agregar') await agregarDesdeEnlace(rutaWeb().split('/')[3] ?? '');
     // Walkurio se ve entrando con la dirección aunque todavía no esté en el menú (WALKURIO_PUBLICADO)
     else if (seccion === 'walkurio') salida = await walkurio();
-    else if (seccion === 'contacto') contacto();
+    else if (seccion === 'contacto') salida = contacto();
     else if (seccion === 'favoritos') await favoritos();
     else if (seccion === 'legal' && valor) await legal(valor);
     else if (seccion === 'checkout') await checkout();

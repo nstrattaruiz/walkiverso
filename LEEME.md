@@ -204,6 +204,7 @@ cargan en el panel (producto); las demás van en `img/` y su ruta se escribe en 
 - **Pie:** logo, lema, redes y línea legal. Ya no muestra columnas de enlaces (tampoco el menú de pie del panel).
 - **Fotos del hero:** `contenido.js` → `HERO.imagenes` (una queda fija; varias se cruzan cada 7 s). Horizontales, 2400 × 1400 px. Llevan un velo azul para que el título se lea.
 - **Bola de cristal:** es la de walkiverso-web, en 3D (`js/anim/orbe3d.js` + `js/vendor/three.module.min.js`, 690 KB). Se descarga recién cuando la sección se acerca a la pantalla; si el navegador no puede con el 3D, queda el humo en 2D (`js/anim/humo.js`).
+- **Contacto** (`js/paginas/contacto.js` + `js/anim/constelacion.js`): luciérnagas que forman la mano del logo (la silueta sale de `img/mano.png`). Cada dato completo junta más luces, al escribir salen chispas desde la carta y, al enviar, las luces cruzan el cielo mientras vuela el sobre; después vuelven. Con "reducir movimiento" la mano queda quieta.
 - **Referencia walkiverso-web** (nstrattaruiz.github.io/walkiverso-web): se tomó solo la bola del deseo y los efectos de luz del pie (luciérnagas y halo detrás del logo).
 - **Raíces:** `raices('izq' | 'der')` de `js/ui/piezas.js`, en una sección con la clase `wk-con-raices`.
 - **Lo escondido del hero:** dibujos que solo se ven bajo la luz del cursor (en celular, una luz pasea sola). Están en `js/paginas/inicio.js` → `oculto()`.
