@@ -208,7 +208,7 @@ main { display: block; min-height: 70svh; outline: none; }
 .wk-contador.is-nuevo { animation: wk-pulso 0.6s var(--wk-ease); }
 @keyframes wk-pulso { 40% { transform: scale(1.35); } }
 @media (max-width: 1099px) { .ns-bar .wk-icono-btn { margin-left: auto; } }
-@media (max-width: 749px) { .ns-bar .wk-icono-btn { margin-right: -8px; } .ns-brand img { height: 24px; } }
+@media (max-width: 749px) { .ns-bar .wk-icono-btn { margin-right: -8px; } .ns-brand img { width: 120px; height: auto; } }
 
 /* ---- Insignias ---- */
 .wk-insignia {

@@ -276,16 +276,26 @@ function formularioVoz() {
       <label class="wk-campo">Email<input name="email" type="email" required autocomplete="email"></label>
       <label class="wk-campo">¿Qué pieza adquiriste?<input name="pieza" required></label>
       <label class="wk-campo">Comentario<textarea name="message" required maxlength="1200"></textarea></label>
+      <label class="wk-campo">Una foto de tu pieza en su nuevo hogar <small>(opcional · JPG, PNG o WEBP, hasta 6 MB)</small><input name="foto" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <p class="wk-error" role="alert"></p>
       <button class="wk-btn wk-btn--tinta">Enviar ${flecha}</button>
     </form>`, { titulo: 'Contanos qué te pareció' });
   $('#f-voz').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
+    const { foto, ...datos } = Object.fromEntries(new FormData(f));
+    const conFoto = foto instanceof File && foto.size > 0;
+    // Mismos límites que la plataforma (tienda.archivos.subir): el aviso llega antes de subir nada
+    if (conFoto && (!/^image\/(jpeg|png|webp)$/.test(foto.type) || foto.size > 6 * 1024 * 1024)) {
+      f.querySelector('[role=alert]').textContent = 'La foto tiene que ser JPG, PNG o WEBP, de hasta 6 MB.';
+      return;
+    }
     f.querySelector('button.wk-btn').disabled = true;
     try {
+      // La foto se sube primero y viaja como un campo más: el comerciante la ve en el mensaje
+      if (conFoto) datos.foto = tienda.archivos?.subir ? (await tienda.archivos.subir(foto)).url : `${foto.name} (no adjunta: pedirla por mail)`;
       // Llega al panel (Mensajes) con sus campos extra: de ahí se elige cuáles publicar
-      await tienda.contacto({ ...Object.fromEntries(new FormData(f)), asunto: 'Voces del Walkiverso' });
+      await tienda.contacto({ ...datos, asunto: 'Voces del Walkiverso' });
       f.innerHTML = `<h2 class="wk-titulo wk-titulo--s">¡Gracias por tu voz!</h2><p>La leemos y la sumamos al Walkiverso.</p><button type="button" class="wk-btn wk-btn--tinta" id="voz-listo">Cerrar</button>`;
       $('#voz-listo').addEventListener('click', cerrarModal);
     } catch (err) {

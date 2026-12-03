@@ -7,7 +7,7 @@ import { catalogo, olvidarCatalogo } from '../datos/modelo.js';
 import { PAIS_ENVIOS } from '../config.js';
 
 const dinero = (c, moneda) => tienda.formatear(c, moneda);
-const DETALLE_PAGO = { mercadopago: 'Tarjetas de crédito y débito, Abitab y Redpagos. Con cuotas.', paypal: 'Para cursos y e-books, desde cualquier país.' };
+const DETALLE_PAGO = { mercadopago_wallet: 'Tarjetas de crédito y débito, Abitab y Redpagos. Con cuotas.', paypal: 'Para cursos y e-books, desde cualquier país.' };
 const NOMBRES = { datos: 'Tus datos', entrega: 'Entrega', pago: 'Pago' };
 const DEPARTAMENTOS = ['Montevideo', 'Artigas', 'Canelones', 'Cerro Largo', 'Colonia', 'Durazno', 'Flores', 'Florida', 'Lavalleja', 'Maldonado',
   'Paysandú', 'Río Negro', 'Rivera', 'Rocha', 'Salto', 'San José', 'Soriano', 'Tacuarembó', 'Treinta y Tres'];
@@ -29,11 +29,17 @@ export async function checkout() {
   // PayPal es para cursos y e-books (ver FAQ). Si es el único medio habilitado, se muestra igual.
   const sinPaypal = op.payments.filter((p) => p.method !== 'paypal');
   const pagos = hayFisicas && sinPaypal.length ? sinPaypal : op.payments;
+  // Opciones del checkout (panel): qué datos pedir. Cada uno: 'off' (no se pide), 'optional' o 'required'. null = lo de siempre
+  const F = op.fields ?? {};
+  const pide = (k, porDefecto = 'off') => F[k] ?? porDefecto;
+  const opcional = (k) => (pide(k) === 'required' ? '' : ' <small>(opcional)</small>');
+  const exige = (k) => (pide(k) === 'required' ? ' required' : '');
 
   const radio = (name, value, titulo, detalle, checked, extra = '') => `
     <label class="wk-radio"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''} required>
       <span><strong>${esc(titulo)}</strong>${detalle ? `<small>${esc(detalle)}</small>` : ''}</span>${extra}</label>`;
-  const precioEnvio = (e) => (e.priceCents ? dinero(e.priceCents, op.currency) : 'Gratis');
+  // Un envío que se paga al recibir no se cobra en la web: no es "Gratis"
+  const precioEnvio = (e) => (e.payOnDelivery ? 'Se paga al recibir' : e.priceCents ? dinero(e.priceCents, op.currency) : 'Gratis');
   const acciones = (paso) => {
     const i = pasos.indexOf(paso);
     const sig = pasos[i + 1];
@@ -61,18 +67,24 @@ export async function checkout() {
               <label class="wk-campo">Nombre y apellido<input name="nombre" required autocomplete="name" value="${esc(cliente?.name ?? '')}"></label>
               <div class="wk-fila">
                 <label class="wk-campo">Email<input name="email" type="email" required autocomplete="email" value="${esc(cliente?.email ?? '')}"></label>
-                <label class="wk-campo">Teléfono <small>(opcional)</small><input name="telefono" type="tel" autocomplete="tel" value="${esc(cliente?.phone ?? '')}"></label>
+                ${pide('phone', 'optional') !== 'off' ? `<label class="wk-campo">Teléfono${opcional('phone')}<input name="telefono" type="tel" autocomplete="tel"${exige('phone')} value="${esc(cliente?.phone ?? '')}"></label>` : ''}
               </div>
+              ${pide('document') !== 'off' ? `<label class="wk-campo">Cédula de identidad${opcional('document')}<input name="documento" inputmode="numeric" autocomplete="off"${exige('document')}></label>` : ''}
+              ${pide('company') !== 'off' ? `<div class="wk-fila">
+                <label class="wk-campo">Razón social${opcional('company')}<input name="razonSocial" autocomplete="organization"${exige('company')}></label>
+                <label class="wk-campo">RUT${opcional('company')}<input name="rut" inputmode="numeric" autocomplete="off"${exige('company')}></label>
+              </div>` : ''}
               <label class="wk-campo">País<input name="pais" required autocomplete="country-name" value="${esc(PAIS_ENVIOS)}">
                 ${hayFisicas ? `<small>Por ahora las piezas físicas se envían solo dentro de ${esc(PAIS_ENVIOS)}.</small>` : '<small>Cursos y e-books se pueden comprar desde cualquier país.</small>'}</label>
               ${info.modules?.birthday && !cliente?.birthDate ? `<label class="wk-campo">Tu fecha de nacimiento <small>(opcional: te mandamos un regalo el día de tu cumpleaños)</small>
                 <input name="nacimiento" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" autocomplete="bday"></label>` : ''}
+              <div data-campos-compra></div>
               ${acciones('datos')}
             </fieldset>
 
             ${hayEntrega ? `<fieldset data-paso="entrega" hidden>
               <legend tabindex="-1">Entrega</legend>
-              <div class="wk-radios">${op.shipping.map((e, i) => radio('envio', e.id, e.name, [e.description, e.freeOverCents ? `Gratis desde ${dinero(e.freeOverCents, op.currency)}` : ''].filter(Boolean).join(' · '), i === 0, `<b>${precioEnvio(e)}</b>`)).join('')}</div>
+              <div class="wk-radios">${op.shipping.map((e, i) => radio('envio', e.id, e.name, [e.description, e.pickupAddress ? `Se retira en ${e.pickupAddress}` : '', e.freeOverCents && !e.payOnDelivery ? `Gratis desde ${dinero(e.freeOverCents, op.currency)}` : ''].filter(Boolean).join(' · '), i === 0, `<b>${precioEnvio(e)}</b>`)).join('')}</div>
               <div id="direccion-caja" class="wk-form">
                 <label class="wk-campo">Dirección<input name="direccion" autocomplete="street-address" placeholder="Calle, número y apartamento" value="${esc(cliente?.address ?? '')}"></label>
                 <div class="wk-fila">
@@ -80,6 +92,10 @@ export async function checkout() {
                   <label class="wk-campo">Departamento<select name="departamento" autocomplete="address-level1"><option value="">Elegí</option>${DEPARTAMENTOS.map((x) => `<option>${x}</option>`).join('')}</select></label>
                 </div>
               </div>
+              ${pide('recipient') !== 'off' ? `<div class="wk-fila" id="recibe-caja">
+                <label class="wk-campo">¿Quién recibe?${opcional('recipient')}<input name="recibeNombre" autocomplete="off"${exige('recipient')}></label>
+                <label class="wk-campo">Teléfono de quien recibe${opcional('recipient')}<input name="recibeTelefono" type="tel" autocomplete="off"></label>
+              </div>` : ''}
               <label class="wk-campo">Nota para el pedido <small>(opcional)</small><textarea name="nota" rows="2"></textarea></label>
               ${acciones('entrega')}
             </fieldset>` : ''}
@@ -87,7 +103,7 @@ export async function checkout() {
             <fieldset data-paso="pago" hidden>
               <legend tabindex="-1">Pago</legend>
               <div class="wk-repaso" id="repaso"></div>
-              <div class="wk-radios">${pagos.map((p, i) => radio('pago', p.method, p.label, DETALLE_PAGO[p.method] ?? (p.online ? 'Pagás online de forma segura.' : ''), i === 0)).join('')}</div>
+              <div class="wk-radios" id="pagos"></div>
               <label class="wk-campo">Código de descuento <small>(opcional)</small>
                 <span class="wk-pegado"><input name="cupon" autocomplete="off" autocapitalize="characters"><button type="button" class="wk-btn wk-btn--linea" id="aplicar">Aplicar</button></span></label>
               ${info.modules?.giftCards ? `<label class="wk-campo">Tarjeta de regalo <small>(opcional)</small>
@@ -131,7 +147,10 @@ export async function checkout() {
       departamento: conDireccion() ? d.departamento || null : null, // envío por zona (módulo)
       direccion: conDireccion() ? [d.direccion, d.ciudad, d.departamento, d.pais].filter(Boolean).join(', ') : d.pais,
       nota: d.nota,
-      cliente: { nombre: d.nombre, email: d.email, telefono: d.telefono, nacimiento: d.nacimiento || null }, volver: '/pedido',
+      cliente: { nombre: d.nombre, email: d.email, telefono: d.telefono || null, documento: d.documento || null, nacimiento: d.nacimiento || null }, volver: '/pedido',
+      // Opciones del checkout (panel): empresa para la factura y quién recibe el envío
+      empresa: d.razonSocial || d.rut ? { razonSocial: d.razonSocial || '', rut: d.rut || '' } : null,
+      recibe: conDireccion() && d.recibeNombre ? { nombre: d.recibeNombre, telefono: d.recibeTelefono || null } : null,
     });
   };
   // Tarjeta en el paso de pago (módulo "Tarjeta dentro de la web" del panel): al elegir Mercado Pago, el formulario
@@ -172,15 +191,30 @@ export async function checkout() {
     pasoPago(); // por si eligió otro medio, volvió un paso o cambió el total mientras cargaba
   }
 
+  /**
+   * Medios de pago del paso 3. Con las Opciones del checkout del panel, un medio puede servir solo con ciertos envíos
+   * (ej.: efectivo solo con retiro): se muestran los que sirven con el envío elegido y, si el marcado deja de servir, se marca otro.
+   */
+  function pintarPagos() {
+    const envio = hayEntrega ? datos().envio : null;
+    const sirven = pagos.filter((p) => !p.shippingMethodIds || (envio && p.shippingMethodIds.includes(envio)));
+    const marcado = datos().pago;
+    const elegido = sirven.some((p) => p.method === marcado) ? marcado : sirven[0]?.method;
+    $('#pagos').innerHTML = sirven.length
+      ? sirven.map((p) => radio('pago', p.method, p.label, DETALLE_PAGO[p.method] ?? (p.online ? 'Pagás online de forma segura.' : ''), p.method === elegido)).join('')
+      : `<p class="wk-nota">${hayEntrega ? 'Con esta forma de entrega no hay medios de pago disponibles. Volvé y elegí otra.' : 'No hay medios de pago disponibles para esta compra.'}</p>`;
+  }
+
   async function cotizar() {
     const d = datos();
+    if (!d.pago) return false;
     try {
       const t = await tienda.checkout.cotizar({ metodoPago: d.pago, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null, departamento: conDireccion() ? d.departamento || null : null });
       $('#totales').innerHTML = `
         <div><dt>Subtotal</dt><dd>${dinero(t.subtotalCents, t.currency)}</dd></div>
         ${(t.promotions ?? []).map((p) => `<div><dt>${esc(p.name)}</dt><dd>− ${dinero(p.cents, t.currency)}</dd></div>`).join('')}
         ${t.discountCents ? `<div><dt>Cupón ${esc(t.coupon ?? '')}</dt><dd>− ${dinero(t.discountCents, t.currency)}</dd></div>` : ''}
-        ${t.shippingMethod ? `<div><dt>${esc(t.shippingMethod)}</dt><dd>${t.shippingPending ? '<small>Elegí el departamento</small>' : t.shippingCents ? dinero(t.shippingCents, t.currency) : 'Gratis'}</dd></div>` : ''}
+        ${t.shippingMethod ? `<div><dt>${esc(t.shippingMethod)}</dt><dd>${t.shippingPending ? '<small>Elegí el departamento</small>' : t.shippingOnDelivery ? 'Se paga al recibir' : t.shippingCents ? dinero(t.shippingCents, t.currency) : 'Gratis'}</dd></div>` : ''}
         ${t.paymentAdjustCents ? `<div><dt>${esc(t.paymentAdjustLabel || 'Ajuste por medio de pago')}</dt><dd>${t.paymentAdjustCents < 0 ? '− ' : ''}${dinero(Math.abs(t.paymentAdjustCents), t.currency)}</dd></div>` : ''}
         <div class="wk-totales__total"><dt>Total</dt><dd>${dinero(t.totalCents, t.currency)}</dd></div>
         ${t.giftCardCents ? `<div><dt>Tarjeta de regalo</dt><dd>− ${dinero(t.giftCardCents, t.currency)}</dd></div><div class="wk-totales__total"><dt>A pagar</dt><dd>${dinero(t.amountDueCents, t.currency)}</dd></div>` : ''}`;
@@ -252,7 +286,7 @@ export async function checkout() {
     if (b) irA(b.dataset.ir ?? b.dataset.escalon);
   });
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'envio') { $('#direccion-caja').hidden = !conDireccion(); cotizar(); }
+    if (e.target.name === 'envio') { $('#direccion-caja').hidden = !conDireccion(); const recibe = $('#recibe-caja'); if (recibe) recibe.hidden = !conDireccion(); pintarPagos(); cotizar(); }
     if (e.target.name === 'departamento') cotizar(); // el envío puede costar distinto según el departamento
     if (e.target.name === 'pago') cotizar();
   });
@@ -300,6 +334,8 @@ export async function checkout() {
   });
 
   if (hayEntrega) $('#direccion-caja').hidden = !conDireccion();
+  if ($('#recibe-caja')) $('#recibe-caja').hidden = !conDireccion();
+  pintarPagos();
   mostrar('datos', { foco: false });
   cotizar();
 }
@@ -329,13 +365,16 @@ export async function pedido(token) {
         <div class="wk-pedido__caja">
           ${o.lines.map((l) => `<div class="wk-pedido__linea"><span>${l.quantity} × ${esc(l.title)}${l.variantTitle ? ` <small>${esc(l.variantTitle)}</small>` : ''}</span><strong>${dinero(l.totalCents, o.currency)}</strong></div>`).join('')}
           <dl class="wk-totales">
-            ${o.shippingMethod ? `<div><dt>${esc(o.shippingMethod)}</dt><dd>${o.shippingCents ? dinero(o.shippingCents, o.currency) : 'Gratis'}</dd></div>` : ''}
+            ${o.shippingMethod ? `<div><dt>${esc(o.shippingMethod)}</dt><dd>${o.shippingOnDelivery ? 'Se paga al recibir' : o.shippingCents ? dinero(o.shippingCents, o.currency) : 'Gratis'}</dd></div>` : ''}
+            ${o.paymentAdjustCents ? `<div><dt>${esc(o.paymentAdjustLabel || (o.paymentAdjustCents < 0 ? 'Descuento por medio de pago' : 'Recargo por medio de pago'))}</dt><dd>${o.paymentAdjustCents < 0 ? '− ' : ''}${dinero(Math.abs(o.paymentAdjustCents), o.currency)}</dd></div>` : ''}
             ${o.promotionCents ? `<div><dt>${esc(o.promotionLabel || 'Promoción')}</dt><dd>− ${dinero(o.promotionCents, o.currency)}</dd></div>` : ''}
             ${o.discountCents ? `<div><dt>Descuento</dt><dd>− ${dinero(o.discountCents, o.currency)}</dd></div>` : ''}
             <div class="wk-totales__total"><dt>Total</dt><dd>${dinero(o.totalCents, o.currency)}</dd></div>
             ${o.giftCardCents ? `<div><dt>Tarjeta de regalo ${esc(o.giftCardCode || '')}</dt><dd>− ${dinero(o.giftCardCents, o.currency)}</dd></div><div class="wk-totales__total"><dt>${pagado ? 'Pagado' : 'A pagar'}</dt><dd>${dinero(o.amountDueCents, o.currency)}</dd></div>` : ''}
           </dl>
         </div>
+        ${o.pickupAddress || o.pickupTime ? `<div class="wk-pedido__caja"><strong>Retiro</strong><p>${esc([o.pickupAddress, o.pickupTime].filter(Boolean).join(' · '))}</p></div>` : ''}
+        ${o.customFields?.length ? `<div class="wk-pedido__caja">${o.customFields.map((c) => `<p><strong>${esc(c.label)}:</strong> ${esc(c.value)}</p>`).join('')}</div>` : ''}
         ${o.shipments?.length ? `<div class="wk-pedido__caja"><strong>Tu envío</strong>${o.shipments.map((s) => `
           <p>${esc(s.carrier)} · ${ESTADO_ENVIO[s.status] ?? ''}${s.trackingNumber ? ` · Guía <b>${esc(s.trackingNumber)}</b>` : ''}
           ${s.trackingUrl ? ` <a href="${esc(s.trackingUrl)}" target="_blank" rel="noopener">Seguir mi envío</a>` : ''}</p>`).join('')}</div>` : ''}

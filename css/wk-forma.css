@@ -188,7 +188,7 @@
    ========================================================= */
 .ns-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; }
 .ns-brand { justify-self: start; }
-.ns-brand img { height: calc(var(--ns-bar-h) - 24px); }
+.ns-brand img { width: 150px; height: auto; }   /* igual que el logo de Walkiver */
 /* La barra empieza después del círculo del ☰: se corre el menú media distancia para que quede al centro de la página */
 .ns-nav { margin: 0; translate: calc((var(--ns-bar-h) + var(--ns-split) + clamp(16px, 1.8vw, 26px) - 8px) / -2) 0; }
 .wk-barra-acciones { justify-self: end; display: flex; align-items: center; gap: 4px; }
@@ -197,7 +197,7 @@
 .wk-barra-fav { position: relative; text-decoration: none; }
 .wk-barra-fav .wk-contador { position: absolute; top: 1px; right: -1px; min-width: 17px; height: 17px; padding-inline: 4px; font-size: 0.64rem; }
 @media (max-width: 1099px) { .ns-bar { grid-template-columns: 1fr auto; } }
-@media (max-width: 749px) { .ns-brand img { height: 24px; } .ns-bar .ns-cta { margin-left: 2px; } }
+@media (max-width: 749px) { .ns-brand img { width: 120px; height: auto; } .ns-bar .ns-cta { margin-left: 2px; } }
 @media (max-width: 479px) { .ns-bar .ns-cta span { display: none; } .ns-bar .ns-cta { padding-inline: 12px; } }
 
 /* =========================================================
@@ -1263,3 +1263,46 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
   .wk-contacto .wk-contacto__bloque > .wk-raiz { top: 20px; translate: none; height: 300px; opacity: 0.45; }
 }
 @media (prefers-reduced-motion: reduce) { .wk-contacto__pista i, .wk-contacto__form.is-lista .wk-btn { animation: none; } }
+
+/* =========================================================
+   Ficha de producto: textos más grandes (Nico, 03/12/2026: "estos textos también están bastante chicos")
+   ========================================================= */
+.wk-ficha .wk-migas { font-size: 0.9rem; }
+.wk-ficha .wk-insignia { font-size: 0.76rem; }
+.wk-ficha .wk-ficha__tecnica { font-size: 0.92rem; }
+.wk-ficha .wk-ficha__estado { font-size: 1rem; }
+.wk-ficha .wk-ficha__garantias { font-size: 1rem; }
+.wk-ficha .wk-ficha__cert { font-size: 1.02rem; }
+.wk-ficha .wk-datos > div { grid-template-columns: 150px 1fr; font-size: 1.05rem; }
+.wk-ficha .wk-datos dt { font-size: 0.82rem; }
+.wk-ficha .wk-campo { font-size: 0.95rem; }
+.wk-ficha .wk-btn { font-size: 1rem; }
+@media (max-width: 599px) { .wk-ficha .wk-datos > div { grid-template-columns: 118px 1fr; } }
+
+/* =========================================================
+   Diciembre 2026: textos que estaban muy chicos ("en walkiverso hay varios textos que están muy chicos")
+   ========================================================= */
+.wk-sobre { font-size: 0.82rem; }
+.ns-nav a { font-size: 0.8rem; }
+.wk-card__meta { font-size: 0.92rem; }
+.wk-card__cta { font-size: 0.92rem; }
+.wk-insignia { font-size: 0.72rem; }
+@media (max-width: 749px) { .wk-grilla:not(.wk-grilla--carril) .wk-insignia { font-size: 0.66rem; } }
+.wk-filtros legend { font-size: 0.8rem; }
+.wk-campo { font-size: 0.9rem; }
+.wk-contacto__tarjeta small { font-size: 0.76rem; }
+.wk-reel__texto small, .wk-voz__ejemplo { font-size: 0.74rem; }
+.wk-orbe__cuenta, .wk-universo__pronto { font-size: 0.8rem; }
+.wk-voz figcaption small { font-size: 0.92rem; }
+.ns-nav .wk-mega__todo { font-size: 0.8rem; }
+.wk-mega__especies small, .wk-mega__nueva-texto small { font-size: 0.74rem; }
+.wk-mega__nueva-texto em { font-size: 0.92rem; }
+
+/* Tienda: las subcategorías del panel, al lado de su categoría y un poco más livianas */
+.wk-chip--hija { font-weight: 500; opacity: 0.9; }
+.wk-chip--hija::before { content: '·'; margin-right: 6px; opacity: 0.6; }
+
+/* Contacto: cuando el sobre ya salió volando, su cielo se cierra y no deja un hueco arriba del mensaje */
+.wk-contacto__form .wk-vuelo__cielo { animation: wk-cielo-cierra 0.7s ease 2.5s forwards; }
+@keyframes wk-cielo-cierra { to { height: 0; } }
+@media (prefers-reduced-motion: reduce) { .wk-contacto__form .wk-vuelo__cielo { animation: none; } }

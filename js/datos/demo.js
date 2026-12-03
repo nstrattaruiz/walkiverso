@@ -1,7 +1,7 @@
 // Tienda de demostración: imita el SDK de la plataforma (`/api/v1/sdk.js`) con datos de relleno.
 // Solo se carga cuando la web NO está corriendo en la plataforma (ver tienda.js). No cobra ni guarda nada:
 // el carrito y los pedidos de prueba viven en esta pestaña.
-import { PRODUCTOS, CURSOS, INFO, CHECKOUT } from './demo-datos.js';
+import { PRODUCTOS, CURSOS, INFO, CHECKOUT, CATEGORIAS } from './demo-datos.js';
 
 const memoria = {
   leer(k, defecto) { try { return JSON.parse(sessionStorage.getItem(`wk-demo-${k}`)) ?? defecto; } catch { return defecto; } },
@@ -53,13 +53,20 @@ function totales({ metodoPago, envio, cupon }) {
   if (codigo && !CHECKOUT.cupones[codigo]) throw fallo('Ese código de descuento no existe.');
   const discountCents = codigo ? Math.round((c.subtotal * CHECKOUT.cupones[codigo]) / 100) : 0;
   const m = CHECKOUT.shipping.find((s) => s.id === envio) ?? null;
-  const shippingCents = m ? (m.freeOverCents && c.subtotal >= m.freeOverCents ? 0 : m.priceCents) : 0;
+  const shippingCents = m ? (m.payOnDelivery ? 0 : m.freeOverCents && c.subtotal >= m.freeOverCents ? 0 : m.priceCents) : 0;
+  // Igual que la plataforma: un medio atado a ciertos envíos no se puede usar con otro
+  const medio = CHECKOUT.payments.find((p) => p.method === metodoPago);
+  if (medio?.shippingMethodIds && !medio.shippingMethodIds.includes(envio)) throw fallo('Ese medio de pago no se puede usar con la forma de entrega elegida.');
+  // Regla de checkout: recargo o descuento según el medio de pago
+  const regla = CHECKOUT.reglas.find((r) => r.paymentMethod === metodoPago);
+  const base = c.subtotal - discountCents;
+  const paymentAdjustCents = regla ? (regla.kind === 'discount' ? -1 : 1) * Math.round((base * regla.basisPoints) / 10000) : 0;
   return {
     currency: c.currency,
     lines: c.lines.map((l) => ({ title: l.title, variantTitle: l.variantTitle, quantity: l.quantity, totalCents: l.total })),
     subtotalCents: c.subtotal, coupon: codigo || null, discountCents,
-    shippingMethod: m?.name ?? null, shippingCents, paymentAdjustCents: 0, paymentAdjustLabel: null,
-    totalCents: c.subtotal - discountCents + shippingCents,
+    shippingMethod: m?.name ?? null, shippingCents, shippingOnDelivery: !!m?.payOnDelivery, paymentAdjustCents, paymentAdjustLabel: regla?.label ?? null,
+    totalCents: base + shippingCents + paymentAdjustCents,
     paymentLabel: CHECKOUT.payments.find((p) => p.method === metodoPago)?.label ?? '',
   };
 }
@@ -68,9 +75,13 @@ export const tienda = {
   // Para probar textos "del panel" sin plataforma: sessionStorage.setItem('wk-demo-textos', JSON.stringify({ 'HERO.cta': 'Entrar' }))
   async info() { return { ...INFO, content: { texts: memoria.leer('textos', null) } }; },
   async categorias() {
+    // Igual que la plataforma: { handle, name, parent, children, productCount }
     const cuenta = {};
     productos().forEach((p) => p.categories.forEach((c) => { cuenta[c] = (cuenta[c] ?? 0) + 1; }));
-    return Object.entries(cuenta).map(([handle, productCount]) => ({ handle, name: handle[0].toUpperCase() + handle.slice(1), description: null, image: null, productCount, parent: null, children: [] }));
+    return CATEGORIAS.map(([handle, name, parent = null]) => ({
+      handle, name, description: null, image: null, parent, productCount: cuenta[handle] ?? 0,
+      children: CATEGORIAS.filter((c) => c[2] === handle).map((c) => c[0]),
+    }));
   },
   productos: {
     async listar({ categoria, buscar, etiqueta, soloDisponibles, pagina = 1, porPagina = 24 } = {}) {
@@ -114,19 +125,20 @@ export const tienda = {
     alCambiar(fn) { oyentes.add(fn); },
   },
   checkout: {
-    async opciones() { return { currency: INFO.currency, payments: CHECKOUT.payments, shipping: CHECKOUT.shipping }; },
+    async opciones() { return { currency: INFO.currency, payments: CHECKOUT.payments, shipping: CHECKOUT.shipping, fields: CHECKOUT.fields, customFields: [] }; },
     async cotizar(datos) { await espera(80); return totales(datos); },
     async contacto() { return { ok: true }; },
     async confirmar(datos) {
       await espera(500);
       const t = totales(datos);
+      if (CHECKOUT.fields.document === 'required' && !datos.cliente?.documento) throw fallo('Completá la cédula.');
       const pedidos = memoria.leer('pedidos', {});
       const number = 1000 + Object.keys(pedidos).length + 1;
       const token = `demo-${number}-${Math.random().toString(36).slice(2, 8)}`;
       pedidos[token] = {
         number, status: 'open', paymentStatus: 'pending', fulfillmentStatus: null, paymentLabel: t.paymentLabel, payUrl: null, expiresAt: null,
         instructions: 'Este es un pedido de demostración: no se cobró nada. En la tienda real acá se muestran las instrucciones de pago o se abre Mercado Pago / PayPal.',
-        lines: t.lines, shippingMethod: t.shippingMethod, shippingCents: t.shippingCents, discountCents: t.discountCents, totalCents: t.totalCents, currency: t.currency,
+        lines: t.lines, shippingMethod: t.shippingMethod, shippingCents: t.shippingCents, shippingOnDelivery: t.shippingOnDelivery, paymentAdjustCents: t.paymentAdjustCents, paymentAdjustLabel: t.paymentAdjustLabel, discountCents: t.discountCents, totalCents: t.totalCents, currency: t.currency,
         customerEmail: datos.cliente?.email ?? '', shipments: [],
       };
       memoria.guardar('pedidos', pedidos);

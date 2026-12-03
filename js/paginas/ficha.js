@@ -96,7 +96,6 @@ export async function ficha(handle) {
           <dl class="wk-datos">
             ${pz.type ? `<div><dt>Tipo</dt><dd>${esc(pz.type)}</dd></div>` : ''}
             ${pz.species ? `<div><dt>${pz.tipo === 'criatura' ? 'Especie' : 'Clase'}</dt><dd>${esc(pz.species)}</dd></div>` : ''}
-            ${esObra ? `<div><dt>Tipo de pieza</dt><dd>${pz.isUnique ? 'Pieza única (OOAK)' : 'Pieza Walkiverso'}</dd></div>` : ''}
             ${pz.technique ? `<div><dt>Técnica</dt><dd>${esc(pz.technique)}</dd></div>` : ''}
             ${pz.materials.length ? `<div><dt>Materiales</dt><dd>${esc(pz.materials.join(', '))}</dd></div>` : ''}
             ${pz.nivel ? `<div><dt>Nivel</dt><dd>${esc(pz.nivel)}</dd></div>` : ''}

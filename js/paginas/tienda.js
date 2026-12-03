@@ -1,8 +1,9 @@
-// Tienda · Product Grid + Filters. Una galería que también vende: categorías arriba, filtros al costado.
+// Tienda · Product Grid + Filters. Una galería que también vende: categorías arriba (las del panel), filtros al costado.
 // Los filtros viven en la dirección (/tienda?tipo=criatura&especie=Troll): se pueden compartir y volver atrás.
 import { $, $$, app, esc, flecha, icono, mano, plano, titular, url } from '../ui/util.js';
 import { tienda as sdk } from '../datos/tienda.js';
 import { obras, buscar, porDisponibilidad } from '../datos/modelo.js';
+import { categoriasCon, nombreDeCategoria } from '../datos/categorias.js';
 import { tarjeta } from '../ui/tarjeta.js';
 import { aparecer } from '../anim/efectos.js';
 import { raices } from '../ui/piezas.js';
@@ -16,7 +17,6 @@ function leer() {
   return {
     tipo: ['criatura', 'artefacto'].includes(q.get('tipo')) ? q.get('tipo') : '',
     especie: (q.get('especie') ?? '').split(',').filter(Boolean),
-    pieza: ['unica', 'walkiverso'].includes(q.get('pieza')) ? q.get('pieza') : '',
     disp: q.get('disp') === '1',
     max: Number(q.get('max')) || 0,
     orden: q.get('orden') in ORDENES ? q.get('orden') : '',
@@ -27,7 +27,6 @@ function escribir(f) {
   const q = new URLSearchParams();
   if (f.tipo) q.set('tipo', f.tipo);
   if (f.especie.length) q.set('especie', f.especie.join(','));
-  if (f.pieza) q.set('pieza', f.pieza);
   if (f.disp) q.set('disp', '1');
   if (f.max) q.set('max', String(f.max));
   if (f.orden) q.set('orden', f.orden);
@@ -42,8 +41,6 @@ function filtrar(lista, f, categoria) {
   if (f.q) r = buscar(r, f.q);
   if (f.tipo) r = r.filter((x) => x.tipo === f.tipo);
   if (f.especie.length) r = r.filter((x) => f.especie.includes(x.species));
-  if (f.pieza === 'unica') r = r.filter((x) => x.isUnique);
-  if (f.pieza === 'walkiverso') r = r.filter((x) => x.isWalkiverso);
   if (f.disp) r = r.filter((x) => x.available);
   if (f.max) r = r.filter((x) => x.price != null && x.price <= f.max);
   const orden = {
@@ -57,8 +54,9 @@ function filtrar(lista, f, categoria) {
 }
 
 export async function catalogoPagina(categoria = '') {
-  titular('Tienda');
   const todas = await obras();
+  const arbol = await categoriasCon(todas);
+  titular((categoria && await nombreDeCategoria(categoria)) || 'Tienda');
   const f = leer();
   const especies = [...new Set(todas.filter((x) => x.tipo === 'criatura').map((x) => x.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   const clases = [...new Set(todas.filter((x) => x.tipo === 'artefacto').map((x) => x.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -94,10 +92,6 @@ export async function catalogoPagina(categoria = '') {
             ${especies.length || clases.length ? `<fieldset><legend>Especie</legend>
               ${[...especies, ...clases].map((e) => casilla('especie', e, e, cuantas((x) => x.species === e))).join('')}
             </fieldset>` : ''}
-            <fieldset><legend>Tipo de pieza</legend>
-              ${casilla('pieza', 'unica', 'Piezas únicas (OOAK)', cuantas((x) => x.isUnique))}
-              ${casilla('pieza', 'walkiverso', 'Piezas Walkiverso', cuantas((x) => x.isWalkiverso))}
-            </fieldset>
             <fieldset><legend>Disponibilidad</legend>
               ${casilla('disp', '1', 'Solo disponibles', cuantas((x) => x.available))}
             </fieldset>
@@ -121,23 +115,28 @@ export async function catalogoPagina(categoria = '') {
     </section>`;
 
   const ruta = (cambios) => { const p = new URLSearchParams(); Object.entries(cambios).forEach(([k, v]) => v && p.set(k, v)); const s = p.toString(); return `/tienda${s ? `?${s}` : ''}`; };
-  // Categorías: caminos rápidos. Son especies y tipos de pieza, nunca regiones de Walkurio.
+  // Categorías: las del panel, en su orden y solo las que tienen piezas (una principal y, al lado, sus subcategorías).
+  // Si el panel no tiene categorías, caminos rápidos por tipo y especie.
+  const sinFiltros = () => !f.tipo && !f.especie.length;
+  const deCategoria = (c, hija) => ({ texto: c.name, handle: c.handle, hija, href: `/categoria/${encodeURIComponent(c.handle)}`, activa: () => plano(categoria) === plano(c.handle) && sinFiltros() });
   const categorias = [
-    { texto: 'Todo', href: '/tienda', activa: () => !categoria && !f.tipo && !f.especie.length && !f.pieza },
-    { texto: 'Criaturas', href: ruta({ tipo: 'criatura' }), activa: () => f.tipo === 'criatura' && !f.especie.length },
-    { texto: 'Artefactos', href: ruta({ tipo: 'artefacto' }), activa: () => f.tipo === 'artefacto' },
-    ...especies.map((e) => ({ texto: plural(e), href: ruta({ especie: e }), activa: () => f.especie.length === 1 && f.especie[0] === e })),
-    { texto: 'Piezas únicas', href: ruta({ pieza: 'unica' }), activa: () => f.pieza === 'unica' && !f.tipo && !f.especie.length },
+    { texto: 'Todo', href: '/tienda', activa: () => !categoria && sinFiltros() },
+    ...(arbol.length
+      ? arbol.flatMap((c) => [deCategoria(c, false), ...c.hijas.map((h) => deCategoria(h, true))])
+      : [
+        { texto: 'Criaturas', href: ruta({ tipo: 'criatura' }), activa: () => f.tipo === 'criatura' && !f.especie.length },
+        { texto: 'Artefactos', href: ruta({ tipo: 'artefacto' }), activa: () => f.tipo === 'artefacto' },
+        ...especies.map((e) => ({ texto: plural(e), href: ruta({ especie: e }), activa: () => f.especie.length === 1 && f.especie[0] === e })),
+      ]),
   ];
 
   function pintar() {
     const lista = filtrar(todas, f, categoria);
-    $('#categorias').innerHTML = categorias.map((c) => `<a class="wk-chip" href="${c.href}" data-categoria${c.activa() ? ' aria-current="page"' : ''}>${esc(c.texto)}</a>`).join('');
+    $('#categorias').innerHTML = categorias.map((c) => `<a class="wk-chip${c.hija ? ' wk-chip--hija' : ''}" href="${c.href}" data-categoria${c.handle ? ` data-handle="${esc(c.handle)}"` : ''}${c.activa() ? ' aria-current="page"' : ''}>${esc(c.texto)}</a>`).join('');
     $$('#f-filtros [data-f]').forEach((i) => {
       if (i.type === 'range') { i.value = f.max || tope; $('#precio-max').textContent = sdk.formatear(Number(i.value), moneda); }
       else if (i.dataset.f === 'tipo') i.checked = i.value === f.tipo;
       else if (i.dataset.f === 'especie') i.checked = f.especie.includes(i.value);
-      else if (i.dataset.f === 'pieza') i.checked = f.pieza === i.value;
       else if (i.dataset.f === 'disp') i.checked = f.disp;
     });
     $('#orden').value = f.orden;
@@ -147,7 +146,6 @@ export async function catalogoPagina(categoria = '') {
     const activos = [
       f.q && ['q', `“${f.q}”`],
       ...f.especie.map((e) => ['especie', e]),
-      f.pieza && ['pieza', f.pieza === 'unica' ? 'Piezas únicas (OOAK)' : 'Piezas Walkiverso'],
       f.disp && ['disp', 'Solo disponibles'],
       f.max && f.max < tope && ['max', `Hasta ${sdk.formatear(f.max, moneda)}`],
     ].filter(Boolean);
@@ -159,13 +157,12 @@ export async function catalogoPagina(categoria = '') {
     aparecer($('#grilla'));
   }
   const cambiar = (cambios) => { Object.assign(f, cambios); escribir(f); pintar(); };
-  const limpio = { tipo: '', especie: [], pieza: '', disp: false, max: 0, q: '' };
+  const limpio = { tipo: '', especie: [], disp: false, max: 0, q: '' };
 
   $('#f-filtros').addEventListener('input', (e) => {
     const i = e.target;
     if (i.dataset.f === 'tipo') cambiar({ tipo: i.value });
     else if (i.dataset.f === 'especie') cambiar({ especie: i.checked ? [...f.especie, i.value] : f.especie.filter((x) => x !== i.value) });
-    else if (i.dataset.f === 'pieza') cambiar({ pieza: i.checked ? i.value : '' });
     else if (i.dataset.f === 'disp') cambiar({ disp: i.checked });
     else if (i.dataset.f === 'max') cambiar({ max: Number(i.value) >= tope ? 0 : Number(i.value) });
   });
@@ -175,10 +172,20 @@ export async function catalogoPagina(categoria = '') {
     const a = e.target.closest('[data-categoria]');
     if (!a || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
+    // Una categoría del panel: /categoria/<handle>; los caminos rápidos, /tienda?tipo=…
+    if (a.dataset.handle) {
+      categoria = a.dataset.handle;
+      history.replaceState(null, '', url(a.getAttribute('href')));
+      titular(a.textContent.trim());
+      Object.assign(f, limpio);
+      pintar();
+      return;
+    }
     const q = new URLSearchParams(a.getAttribute('href').split('?')[1] ?? '');
     categoria = '';
     history.replaceState(null, '', url('/tienda'));
-    cambiar({ ...limpio, tipo: q.get('tipo') ?? '', especie: q.get('especie') ? [q.get('especie')] : [], pieza: q.get('pieza') ?? '' });
+    titular('Tienda');
+    cambiar({ ...limpio, tipo: q.get('tipo') ?? '', especie: q.get('especie') ? [q.get('especie')] : [] });
   });
   const alQuitar = (e) => {
     const b = e.target.closest('[data-quitar]');

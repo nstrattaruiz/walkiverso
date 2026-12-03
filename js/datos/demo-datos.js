@@ -41,7 +41,23 @@ const PRODUCTOS_BASE = [
 ];
 
 // El e-book usa el mismo código que la página de Walkiver (walkiver/plataforma.js)
-export const PRODUCTOS = PRODUCTOS_BASE.map((p) => (p.title === 'Somos Mitos' ? { ...p, handle: 'somos-mitos-ebook' } : p));
+// Como en el panel: cada pieza está en su categoría principal y en su subcategoría ("criaturas" y "criaturas-duendes");
+// las piezas únicas, además, en la subcategoría OOAK
+const conCategorias = (p) => {
+  const [principal, ...resto] = p.categories;
+  const hijas = resto.map((c) => `${principal}-${c}`);
+  if (p.tags?.includes('pieza-unica')) hijas.push(`${principal}-ooak`);
+  return { ...p, categories: [principal, ...hijas] };
+};
+export const PRODUCTOS = PRODUCTOS_BASE.map((p) => conCategorias(p.title === 'Somos Mitos' ? { ...p, handle: 'somos-mitos-ebook' } : p));
+
+/** Categorías del panel de ejemplo, en su orden. Hay algunas vacías a propósito: la web no las muestra. */
+export const CATEGORIAS = [
+  ['criaturas', 'Criaturas'], ['criaturas-duendes', 'Duendes', 'criaturas'], ['criaturas-ooak', 'OOAK', 'criaturas'],
+  ['criaturas-mandragoras', 'Mandrágoras', 'criaturas'], ['criaturas-minidragoras', 'Minidrágoras', 'criaturas'], ['criaturas-pixies', 'Pixies', 'criaturas'],
+  ['criaturas-trolls', 'Trolls', 'criaturas'], ['artefactos', 'Artefactos'], ['artefactos-bitacoras', 'Bitácoras', 'artefactos'],
+  ['ilustraciones', 'Ilustraciones'], ['e-books', 'E-books'], ['cursos', 'Cursos'],
+];
 
 const leccion = (i, total) => ({ id: `l${i}`, title: `Lección ${i} · título a definir`, section: i <= total / 2 ? 'Primera parte' : 'Segunda parte', locked: i > 1, preview: i === 1, done: false, embedUrl: null, videoUrl: null, html: i === 1 ? '<p>Esta es la vista previa de la primera lección. El contenido del curso se carga en el panel.</p>' : '', resources: [] });
 export const CURSOS = PRODUCTOS.filter((p) => p.type === 'Curso').map((p, i) => {
@@ -56,7 +72,7 @@ export const CURSOS = PRODUCTOS.filter((p) => p.type === 'Curso').map((p, i) => 
 });
 
 export const INFO = {
-  name: 'Walkiverso', currency: 'UYU', currencies: ['UYU'], exchangeRate: null, showConverted: false,
+  name: 'Walkiverso', currency: 'UYU', currencies: ['UYU'], exchangeRate: 4000, showConverted: false,
   logo: null, favicon: null, shareImage: null, colors: {},
   seo: { title: 'Walkiverso · Arte, Magia y Folklore', description: 'Criaturas y artefactos de fantasía oscura, nacidos del folklore, la mitología y la ficción.', noindex: false },
   analytics: {},
@@ -68,16 +84,21 @@ export const INFO = {
 };
 
 export const CHECKOUT = {
+  // Los mismos medios que la plataforma. Efectivo solo con retiro (Opciones del checkout: shippingMethodIds)
   payments: [
-    { method: 'mercadopago', label: 'Mercado Pago', online: true },
-    { method: 'card', label: 'Tarjeta de crédito o débito', online: true },
-    { method: 'abitab', label: 'Abitab', online: false },
-    { method: 'redpagos', label: 'Redpagos', online: false },
-    { method: 'paypal', label: 'PayPal', online: true },
+    { method: 'mercadopago_wallet', label: 'Mercado Pago', online: true, shippingMethodIds: null },
+    { method: 'bank_transfer', label: 'Transferencia bancaria', online: false, shippingMethodIds: null },
+    { method: 'cash', label: 'Efectivo', online: false, shippingMethodIds: ['retiro'] },
+    { method: 'paypal', label: 'PayPal', online: true, shippingMethodIds: null },
   ],
   shipping: [
-    { id: 'envio', name: 'Envío a todo Uruguay', priceCents: 25000, freeOverCents: 500000, description: 'Embalaje a medida para que llegue entera', pickup: false },
-    { id: 'retiro', name: 'Retiro coordinado', priceCents: 0, freeOverCents: null, description: 'Te escribimos para coordinar', pickup: true },
+    { id: 'envio', name: 'Envío a todo Uruguay', priceCents: 25000, freeOverCents: 500000, description: 'Embalaje a medida para que llegue entera', pickup: false, payOnDelivery: false },
+    { id: 'dac', name: 'DAC (se paga al recibir)', priceCents: 0, freeOverCents: null, description: 'Agencia DAC', pickup: false, payOnDelivery: true },
+    { id: 'retiro', name: 'Retiro en el taller', priceCents: 0, freeOverCents: null, description: 'Te escribimos para coordinar', pickup: true, pickupAddress: 'Montevideo (dirección de ejemplo)' },
   ],
+  // Opciones del checkout: la cédula es obligatoria; empresa y quién recibe, opcionales
+  fields: { document: 'required', company: 'optional', recipient: 'optional', phone: 'optional' },
+  // Reglas de checkout (módulo): recargo del 10 % con Mercado Pago, sin contar el envío
+  reglas: [{ paymentMethod: 'mercadopago_wallet', kind: 'surcharge', basisPoints: 1000, label: 'Recargo Mercado Pago (10 %)' }],
   cupones: { MAGIA: 10 },   // código de prueba: 10 % de descuento
 };

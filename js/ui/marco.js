@@ -53,16 +53,22 @@ const plural = (t) => (/[sz]$/i.test(t) ? t : `${t}s`);
 async function pintarMega() {
   const caja = $('#nav-mega');
   if (!caja) return;
-  const [{ catalogo }, { arte }] = await Promise.all([import('../datos/modelo.js'), import('./tarjeta.js')]);
+  const [{ catalogo }, { arte }, { categoriasCon }] = await Promise.all([import('../datos/modelo.js'), import('./tarjeta.js'), import('../datos/categorias.js')]);
   const todo = await catalogo().catch(() => []);
   if (!todo.length || !caja.isConnected) return;
-  const grupos = [['criatura', 'Criaturas'], ['artefacto', 'Artefactos']].map(([tipo, nombre]) => {
+  const arbol = await categoriasCon(todo.filter((x) => x.tipo === 'criatura' || x.tipo === 'artefacto'));
+  // Con categorías en el panel: una pestaña por categoría principal y sus subcategorías debajo (solo las que tienen piezas).
+  // Sin categorías: por tipo y especie, como antes.
+  const grupos = arbol.length ? arbol.map((c) => ({
+    nombre: c.name, href: `/categoria/${encodeURIComponent(c.handle)}`, ver: `Ver todo en ${c.name}`,
+    especies: (c.hijas.length ? c.hijas : [c]).map((h) => ({ nombre: h.name, href: `/categoria/${encodeURIComponent(h.handle)}`, cuantas: h.cuantas, muestra: h.muestra })),
+  })) : [['criatura', 'Criaturas'], ['artefacto', 'Artefactos']].map(([tipo, nombre]) => {
     const piezas = todo.filter((x) => x.tipo === tipo);
     const especies = [...new Set(piezas.map((x) => x.species).filter(Boolean))].map((e) => {
       const de = piezas.filter((x) => x.species === e);
-      return { nombre: tipo === 'criatura' ? plural(e) : plural(e), especie: e, cuantas: de.length, muestra: de.find((x) => x.image) ?? de[0] };
+      return { nombre: plural(e), href: `/tienda?especie=${encodeURIComponent(e)}`, cuantas: de.length, muestra: de.find((x) => x.image) ?? de[0] };
     }).sort((a, b) => b.cuantas - a.cuantas);
-    return { tipo, nombre, especies };
+    return { nombre, href: `/tienda?tipo=${tipo}`, ver: tipo === 'criatura' ? 'Ver todas las criaturas' : 'Ver todos los artefactos', especies };
   }).filter((g) => g.especies.length);
   const nueva = todo.filter((x) => x.available && x.image && (x.tipo === 'criatura' || x.tipo === 'artefacto')).sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0];
   caja.innerHTML = `
@@ -71,8 +77,8 @@ async function pintarMega() {
       <a class="wk-mega__todo" href="/tienda" data-link>Ver toda la tienda →</a>
     </div>
     ${grupos.map((g, i) => `<div class="wk-mega__especies" role="tabpanel" data-panel="${i}"${i ? ' hidden' : ''}>
-      ${g.especies.map((e) => `<a href="/tienda?especie=${encodeURIComponent(e.especie)}" data-link><span class="wk-mega__foto">${e.muestra ? arte(e.muestra, { ancho: 320, sizes: '44px' }) : ''}</span><span><b>${esc(e.nombre)}</b><small>${e.cuantas} pieza${e.cuantas === 1 ? '' : 's'}</small></span></a>`).join('')}
-      <a class="wk-mega__ver" href="/tienda?tipo=${g.tipo}" data-link>${g.tipo === 'criatura' ? 'Ver todas las criaturas' : 'Ver todos los artefactos'} →</a>
+      ${g.especies.map((e) => `<a href="${e.href}" data-link><span class="wk-mega__foto">${e.muestra ? arte(e.muestra, { ancho: 320, sizes: '44px' }) : ''}</span><span><b>${esc(e.nombre)}</b><small>${e.cuantas} pieza${e.cuantas === 1 ? '' : 's'}</small></span></a>`).join('')}
+      <a class="wk-mega__ver" href="${g.href}" data-link>${esc(g.ver)} →</a>
     </div>`).join('')}
     ${nueva ? `<a class="wk-mega__nueva" href="/producto/${encodeURIComponent(nueva.handle)}" data-link>
       <span class="wk-mega__nueva-foto">${arte(nueva, { ancho: 640, sizes: '320px' })}</span>

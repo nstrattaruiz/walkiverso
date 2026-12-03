@@ -12,6 +12,8 @@ import { iniciarTarjetas } from './anim/efectos.js';
 import { iniciarVistaRapida } from './ui/tarjeta.js';
 import { polvoDeHadas } from './anim/polvo.js';
 import { aplicarTextos } from './datos/textos.js';
+import { catalogo } from './datos/modelo.js';
+import { WALKIVER } from './contenido.js';
 import { inicio } from './paginas/inicio.js';
 import { catalogoPagina } from './paginas/tienda.js';
 import { ficha } from './paginas/ficha.js';
@@ -115,13 +117,28 @@ let rutaActual = '';
 let turno = 0;
 let limpiar = null;
 
-/** /carrito/agregar/somos-mitos-ebook:1 → lleva a la ficha del producto, lo suma al carrito y abre el carrito. */
+/**
+ * /carrito/agregar/somos-mitos-ebook:1 → suma el producto al carrito y lleva directo al checkout (si no se puede sumar, a su ficha).
+ * El e-book puede estar cargado en el panel con otro código ("somos-mitos"): si no aparece, se usa el e-book de la tienda.
+ */
 async function agregarDesdeEnlace(parte) {
   const [handle, cant] = decodeURIComponent(parte).split(':');
-  const p = await tienda.productos.uno(handle);
-  ir(`/producto/${encodeURIComponent(p.handle)}`, { reemplazar: true });
+  let p = await tienda.productos.uno(handle).catch(() => null);
+  if (!p && (handle === WALKIVER.ebookHandle || /e-?book/i.test(handle))) {
+    const ebook = (await catalogo()).find((x) => x.tipo === 'ebook');
+    if (ebook) p = await tienda.productos.uno(ebook.handle);
+  }
+  if (!p) throw new Error('404');
   const variante = p.variants.find((v) => v.available) ?? p.variants[0];
-  try { await tienda.carrito.agregar(variante.id, Math.max(1, Number(cant) || 1)); abrirCarrito(); } catch { /* agotado: queda la ficha, que lo explica */ }
+  try {
+    // Si ya estaba en el carrito no se suma otra vez (un e-book se compra una sola vez)
+    const ya = (await tienda.carrito.ver()).lines.some((l) => l.variantId === variante.id);
+    if (!ya) await tienda.carrito.agregar(variante.id, Math.max(1, Number(cant) || 1));
+    ir('/checkout', { reemplazar: true });
+  } catch {
+    // Agotado o sin precio: la ficha lo explica
+    ir(`/producto/${encodeURIComponent(p.handle)}`, { reemplazar: true });
+  }
 }
 
 async function ruta() {

@@ -1,6 +1,7 @@
 // Walkiver en la plataforma: conecta la copia estática de Walkiver con los datos de la tienda.
 // - Formularios de contacto → tienda.contacto (el mensaje llega al panel).
-// - Precio del e-book → sale del producto "somos-mitos-ebook" de la tienda.
+// - Precio del e-book → sale del producto "somos-mitos-ebook" de la tienda o, si se cargó con otro código, del e-book que haya.
+//   En pesos y en dólares: la otra moneda se calcula con el tipo de cambio del panel (Configuración). El tachado, del precio anterior.
 // - "Comprar" lleva a /carrito/agregar/<producto>:1 (lo resuelve la web del Walkiverso y abre el carrito).
 let tienda;
 try { ({ tienda } = await import('/api/v1/sdk.js')); } catch { ({ tienda } = await import(new URL('../js/demo/sdk-demo.js', import.meta.url).href)); }
@@ -30,15 +31,14 @@ function aplicarTextos(textos) {
 }
 
 // Mientras Walkurio no esté publicado (js/config.js), nada de esta página lleva al planeta: se saca del menú
-// y su tarjeta de Proyectos queda sin enlace, con "Próximamente" en el botón.
+// y su tarjeta de Proyectos queda sin enlace y sin botón.
 const { WALKURIO_PUBLICADO } = await import('../js/config.js');
 function apagarWalkurio() {
   if (WALKURIO_PUBLICADO) return;
   document.querySelectorAll('a[href="/walkurio"]').forEach((a) => {
     if (!a.matches('.wkv-project')) { (a.closest('li') ?? a).remove(); return; }
     a.removeAttribute('href');
-    const boton = a.querySelector('.wkv-btn');
-    if (boton) boton.textContent = 'Próximamente';
+    a.querySelector('.wkv-btn')?.remove();
   });
 }
 tienda.info().then((i) => aplicarTextos(i.content?.texts)).catch(() => {}).finally(apagarWalkurio);
@@ -81,15 +81,42 @@ document.addEventListener('submit', async (e) => {
 });
 
 const precios = document.querySelectorAll('[data-wk-precio]');
-if (precios.length) {
-  tienda.productos.uno(EBOOK).then((p) => {
-    precios.forEach((el) => { el.textContent = tienda.formatear(p.price, p.currency); });
-    if (p.compareAtPrice > p.price) {
-      precios.forEach((el) => el.closest('.wkv-price__row')?.insertAdjacentHTML('afterbegin', `<s>${tienda.formatear(p.compareAtPrice, p.currency)}</s>`));
+const dolares = document.querySelectorAll('[data-wk-usd]');
+if (precios.length || dolares.length) {
+  // El e-book puede estar cargado con otro código ("somos-mitos"): se busca en su categoría
+  const enCategoria = async () => {
+    for (const categoria of ['ebooks', 'e-books']) {
+      const r = await tienda.productos.listar({ categoria, porPagina: 5 }).catch(() => null);
+      if (r?.items?.length) return r.items[0];
     }
+    throw new Error('Sin e-book');
+  };
+  Promise.all([tienda.productos.uno(EBOOK).catch(enCategoria), tienda.info().catch(() => ({}))]).then(([p, info]) => {
+    // Tipo de cambio del panel, en centésimos de peso por dólar (4000 = $ 40 por US$ 1). Sin él, solo la moneda del producto.
+    const tc = Number(info.exchangeRate) || 0;
+    const enMonedas = (cents) => (p.currency === 'USD'
+      ? { usd: cents, uyu: tc ? Math.round((cents * tc) / 100) : null }
+      : { uyu: cents, usd: tc ? Math.round((cents * 100) / tc) : null });
+    const ahora = enMonedas(p.price);
+    const antes = p.compareAtPrice > p.price ? enMonedas(p.compareAtPrice) : null;
+    const fila = (el) => el.closest('.wkv-price__row, .wkv-buybar__opt');
+    precios.forEach((el) => {
+      if (ahora.uyu == null) { fila(el)?.setAttribute('hidden', ''); return; }
+      el.textContent = tienda.formatear(ahora.uyu, 'UYU');
+      if (antes?.uyu != null) el.closest('.wkv-price__row')?.insertAdjacentHTML('afterbegin', `<s>${tienda.formatear(antes.uyu, 'UYU')}</s>`);
+    });
+    dolares.forEach((el) => {
+      if (ahora.usd == null) { fila(el)?.setAttribute('hidden', ''); return; }
+      el.textContent = tienda.formatear(ahora.usd, 'USD');
+    });
+    document.querySelectorAll('[data-wk-usd-antes]').forEach((el) => {
+      if (antes?.usd == null) return;
+      el.textContent = tienda.formatear(antes.usd, 'USD');
+      el.hidden = false;
+    });
   }).catch(() => {
-    // Sin el producto cargado en la tienda: se esconde el precio en pesos
-    precios.forEach((el) => el.closest('.wkv-price__row')?.setAttribute('hidden', ''));
+    // Sin el producto cargado en la tienda: se esconden los precios
+    [...precios, ...dolares].forEach((el) => el.closest('.wkv-price__row, .wkv-buybar__opt')?.setAttribute('hidden', ''));
   });
 }
 

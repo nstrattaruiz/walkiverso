@@ -12,7 +12,8 @@ const attr = (p, nombre) => {
 };
 const guiones = (t) => plano(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** ¿El producto lleva esta marca? Vale por categoría, por característica ("Sí") o por etiqueta. */
-const conMarca = (p, { nombres, caracteristica }) => [...(p.categories ?? []), ...(p.tags ?? [])].some((t) => nombres.includes(guiones(t)))
+// Una subcategoría del panel llega con su principal adelante ("criaturas-ooak"): cuenta igual
+const conMarca = (p, { nombres, caracteristica }) => [...(p.categories ?? []), ...(p.tags ?? [])].some((t) => { const g = guiones(t); return nombres.some((n) => g === n || g.endsWith(`-${n}`)); })
   || /^(si|x|1|true|verdadero)$/.test(plano(attr(p, caracteristica)));
 
 function tipoDe(p) {
