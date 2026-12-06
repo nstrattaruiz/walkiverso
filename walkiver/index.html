@@ -109,6 +109,10 @@
 
 <link rel="stylesheet" href="assets/wkv-base.css">
 <link rel="stylesheet" href="assets/wkv-ajustes.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&family=Sansita+Swashed:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/wkv-documento.css">
 
     <script src="assets/wkv.js" type="module"></script>
     <script src="plataforma.js" type="module"></script>
@@ -1505,7 +1509,7 @@
     <div class="wkv-about__art" data-wkv-reveal><span class="wkv-about__candle wkv-about__candle--left" aria-hidden="true"></span>
         <span class="wkv-about__candle wkv-about__candle--right" aria-hidden="true"></span><figure class="wkv-frame" data-wkv-tilt="4">
         <div class="wkv-frame__body">
-          <div class="wkv-frame__photo" data-wkv-reveal="curtain" style="--d: 0.25s;"><img
+          <div class="wkv-frame__photo" data-wkv-reveal="fade" style="--d: 0.25s;"><img
                 class="wkv-frame__img"
                 src="assets/wkv-retrato.webp"
                 width="760"
@@ -1886,7 +1890,6 @@ Ver el canal</a></div>
           <span class="wkv-serie__media"><img
                 src="https://i.ytimg.com/vi/nHEr0B_l_H4/maxresdefault.jpg"
                 onload="if(this.naturalWidth<=120){this.onload=null;this.src='https://i.ytimg.com/vi/nHEr0B_l_H4/hqdefault.jpg';}"
-                onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/nHEr0B_l_H4/hqdefault.jpg';"
                 alt=""
                 loading="lazy"
                 width="1280"
@@ -1912,7 +1915,6 @@ Ver el canal</a></div>
           <span class="wkv-serie__media"><img
                 src="https://i.ytimg.com/vi/a85UTnatVNQ/maxresdefault.jpg"
                 onload="if(this.naturalWidth<=120){this.onload=null;this.src='https://i.ytimg.com/vi/a85UTnatVNQ/hqdefault.jpg';}"
-                onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/a85UTnatVNQ/hqdefault.jpg';"
                 alt=""
                 loading="lazy"
                 width="1280"
@@ -1938,7 +1940,6 @@ Ver el canal</a></div>
           <span class="wkv-serie__media"><img
                 src="https://i.ytimg.com/vi/Rcew5A-i-90/maxresdefault.jpg"
                 onload="if(this.naturalWidth<=120){this.onload=null;this.src='https://i.ytimg.com/vi/Rcew5A-i-90/hqdefault.jpg';}"
-                onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Rcew5A-i-90/hqdefault.jpg';"
                 alt=""
                 loading="lazy"
                 width="1280"
@@ -2248,7 +2249,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/0edAgoTCz10/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/0edAgoTCz10/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2266,7 +2266,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/K1XKn9_DH-E/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/K1XKn9_DH-E/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2284,7 +2283,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/tbHQ2_RAOLc/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/tbHQ2_RAOLc/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2302,7 +2300,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/0wFWpM71gLk/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/0wFWpM71gLk/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2320,7 +2317,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/49dvFE_C2_c/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/49dvFE_C2_c/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2338,7 +2334,6 @@ Ver todos los shorts</a></div>
           >
             <span class="wkv-reel__media"><img
                   src="https://i.ytimg.com/vi/pzUEgoiYNW4/oar2.jpg"
-                  onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/pzUEgoiYNW4/hqdefault.jpg';"
                   alt=""
                   loading="lazy"
                   width="720"
@@ -2348,7 +2343,24 @@ Ver todos los shorts</a></div>
             <span class="wkv-reel__num" aria-hidden="true">06</span><span class="wkv-reel__tag">Mitología</span><span class="wkv-reel__play" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
             </span>
-          </button><p class="wkv-reel__title">Unicornios y doncellas: el porqué</p></li></ul>
+          </button><p class="wkv-reel__title">Unicornios y doncellas: el porqué</p></li><li class="wkv-reel" hidden style="--i: 6;" >
+          <span class="wkv-reel__thread" aria-hidden="true"></span>
+          <button type="button" data-video-id=""
+            class="wkv-reel__card"
+            aria-label="Ver video: Video 7"
+          >
+            <span class="wkv-reel__media"><img
+                  src=""
+                  alt=""
+                  loading="lazy"
+                  width="720"
+                  height="1280"
+                ></span>
+            <span class="wkv-reel__shade" aria-hidden="true"></span>
+            <span class="wkv-reel__num" aria-hidden="true">07</span><span class="wkv-reel__tag">Etiqueta</span><span class="wkv-reel__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+            </span>
+          </button><p class="wkv-reel__title">Video 7</p></li></ul>
 
     <div class="wkv-container wkv-reels__nav">
       <div class="wkv-reels__progress" aria-hidden="true"><i></i></div>
@@ -2361,19 +2373,6 @@ Ver todos los shorts</a></div>
         </button>
       </div>
     </div>
-
-    <dialog class="wkv-reels__dialog" aria-label="Video">
-      <div class="wkv-reels__player"></div>
-      <button type="button" class="wkv-reels__close" aria-label="Cerrar video">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      </button>
-      <button type="button" class="wkv-reels__step wkv-reels__step--prev" data-step="-1" aria-label="Video anterior">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="wkv-reels__step wkv-reels__step--next" data-step="1" aria-label="Video siguiente">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </dialog>
   </wkv-reels>
 </section>
 
@@ -2763,42 +2762,31 @@ Ver todos los shorts</a></div>
   <div class="wkv-container">
     <div class="wkv-verse__head">
       <div><p class="wkv-eyebrow" data-wkv-reveal>Mi Walkiverso</p><h2 class="wkv-title" data-wkv-reveal style="--d: 0.1s;">Donde mis criaturas <em>toman forma</em></h2></div>
-      <div class="wkv-verse__aside" data-wkv-reveal style="--d: 0.2s;"><div class="wkv-lead"><p>Esculturas únicas e irrepetibles, hechas a mano en mi taller con materiales reciclados. Cada pieza incluye su certificado de autenticidad firmado.</p></div><div class="wkv-verse__actions"><a class="wkv-btn wkv-btn--solid" href="/tienda">Explorar la tienda<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="wkv-verse__aside" data-wkv-reveal style="--d: 0.2s;"><div class="wkv-lead"><p>Esculturas de fantasía hechas con escultura tradicional, escultura digital y técnicas mixtas, en distintos materiales, también reciclados. Cada personaje sale en una edición limitada de 33 piezas y cada pieza incluye su certificado de autenticidad firmado.</p></div><div class="wkv-verse__actions"><a class="wkv-btn wkv-btn--solid" href="/tienda">Explorar la tienda<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a><a class="wkv-link" href="/">Visitar el Walkiverso</a></div>
       </div>
     </div>
   </div>
 
-  <div class="wkv-verse__panels" data-wkv-reveal style="--d: 0.2s;"><a class="wkv-panel" href="/tienda" style="--i: 0;" >
+  <div class="wkv-verse__panels wkv-verse__panels--dos" data-wkv-reveal style="--d: 0.2s;"><a class="wkv-panel" href="/tienda?tipo=artefacto" style="--i: 0;" >
         <span class="wkv-panel__media"><img src="assets/wkv-bitacoras.webp" width="720" height="900" alt="" loading="lazy"></span>
         <span class="wkv-panel__shade" aria-hidden="true"></span>
         <span class="wkv-panel__num" aria-hidden="true">01</span>
         <span class="wkv-panel__body">
-          <span class="wkv-panel__title">Bitácoras</span>
+          <span class="wkv-panel__title">Artefactos</span>
           <span class="wkv-panel__more">
-            <span class="wkv-panel__more-inner"><span class="wkv-panel__text">Libretas con tapas esculpidas para escribir tus propias crónicas.</span><span class="wkv-panel__cta">Ver piezas<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="wkv-panel__more-inner"><span class="wkv-panel__text">Artefactos de fantasía oscura: misteriosos, inquietantes y con personalidad propia.</span><span class="wkv-panel__cta">Ver piezas<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span></span>
           </span>
         </span>
-      </a><a class="wkv-panel" href="/tienda" style="--i: 1;" >
-        <span class="wkv-panel__media"><img src="assets/wkv-duendes.webp" width="720" height="900" alt="" loading="lazy"></span>
+      </a><a class="wkv-panel" href="/tienda?tipo=criatura" style="--i: 1;" >
+        <span class="wkv-panel__media"><img src="assets/wkv-mandragoras.webp" width="720" height="900" alt="" loading="lazy"></span>
         <span class="wkv-panel__shade" aria-hidden="true"></span>
         <span class="wkv-panel__num" aria-hidden="true">02</span>
         <span class="wkv-panel__body">
-          <span class="wkv-panel__title">Duendes</span>
+          <span class="wkv-panel__title">Criaturas</span>
           <span class="wkv-panel__more">
-            <span class="wkv-panel__more-inner"><span class="wkv-panel__text">Los habitantes traviesos de las Colinas Milarko.</span><span class="wkv-panel__cta">Ver piezas<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span></span>
-          </span>
-        </span>
-      </a><a class="wkv-panel" href="/tienda" style="--i: 2;" >
-        <span class="wkv-panel__media"><img src="assets/wkv-mandragoras.webp" width="720" height="900" alt="" loading="lazy"></span>
-        <span class="wkv-panel__shade" aria-hidden="true"></span>
-        <span class="wkv-panel__num" aria-hidden="true">03</span>
-        <span class="wkv-panel__body">
-          <span class="wkv-panel__title">Mandrágoras</span>
-          <span class="wkv-panel__more">
-            <span class="wkv-panel__more-inner"><span class="wkv-panel__text">Criaturas de raíz nacidas en Solantera.</span><span class="wkv-panel__cta">Ver piezas<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="wkv-panel__more-inner"><span class="wkv-panel__text">Seres fantásticos esculpidos uno a uno, con su especie y su carácter.</span><span class="wkv-panel__cta">Ver piezas<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span></span>
           </span>
         </span>

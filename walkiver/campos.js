@@ -565,6 +565,18 @@ export const GRUPOS_WALKIVER = [
     "valor": "Ver todos los shorts"
    },
    {
+    "clave": "WKV.express.v1_video",
+    "etiqueta": "Video 1: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 0,
+    "todos": false,
+    "sub": "Video 1",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "0edAgoTCz10"
+   },
+   {
     "clave": "WKV.express.v1_etiqueta",
     "etiqueta": "Video 1: etiqueta",
     "tipo": "texto",
@@ -572,7 +584,7 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Video 1",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Literatura"
    },
    {
@@ -583,8 +595,20 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Video 1",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "¿Frankenstein es el monstruo?"
+   },
+   {
+    "clave": "WKV.express.v2_video",
+    "etiqueta": "Video 2: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 1,
+    "todos": false,
+    "sub": "Video 2",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "K1XKn9_DH-E"
    },
    {
     "clave": "WKV.express.v2_etiqueta",
@@ -594,7 +618,7 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Video 2",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Criptozoología"
    },
    {
@@ -605,8 +629,20 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Video 2",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "¿El Mothman empezó con un animal real?"
+   },
+   {
+    "clave": "WKV.express.v3_video",
+    "etiqueta": "Video 3: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 2,
+    "todos": false,
+    "sub": "Video 3",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "tbHQ2_RAOLc"
    },
    {
     "clave": "WKV.express.v3_etiqueta",
@@ -616,7 +652,7 @@ export const GRUPOS_WALKIVER = [
     "n": 2,
     "todos": false,
     "sub": "Video 3",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Folklore"
    },
    {
@@ -627,8 +663,20 @@ export const GRUPOS_WALKIVER = [
     "n": 2,
     "todos": false,
     "sub": "Video 3",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "El Lobizón no nació de una sola leyenda"
+   },
+   {
+    "clave": "WKV.express.v4_video",
+    "etiqueta": "Video 4: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 3,
+    "todos": false,
+    "sub": "Video 4",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "0wFWpM71gLk"
    },
    {
     "clave": "WKV.express.v4_etiqueta",
@@ -638,7 +686,7 @@ export const GRUPOS_WALKIVER = [
     "n": 3,
     "todos": false,
     "sub": "Video 4",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Mitología"
    },
    {
@@ -649,8 +697,20 @@ export const GRUPOS_WALKIVER = [
     "n": 3,
     "todos": false,
     "sub": "Video 4",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "¿Por qué los vampiros se vuelven murciélagos?"
+   },
+   {
+    "clave": "WKV.express.v5_video",
+    "etiqueta": "Video 5: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 4,
+    "todos": false,
+    "sub": "Video 5",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "49dvFE_C2_c"
    },
    {
     "clave": "WKV.express.v5_etiqueta",
@@ -660,7 +720,7 @@ export const GRUPOS_WALKIVER = [
     "n": 4,
     "todos": false,
     "sub": "Video 5",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Folklore"
    },
    {
@@ -671,8 +731,20 @@ export const GRUPOS_WALKIVER = [
     "n": 4,
     "todos": false,
     "sub": "Video 5",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "¿Perdiste las llaves? Capaz fue un duende"
+   },
+   {
+    "clave": "WKV.express.v6_video",
+    "etiqueta": "Video 6: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 5,
+    "todos": false,
+    "sub": "Video 6",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": "pzUEgoiYNW4"
    },
    {
     "clave": "WKV.express.v6_etiqueta",
@@ -682,7 +754,7 @@ export const GRUPOS_WALKIVER = [
     "n": 5,
     "todos": false,
     "sub": "Video 6",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Mitología"
    },
    {
@@ -693,8 +765,42 @@ export const GRUPOS_WALKIVER = [
     "n": 5,
     "todos": false,
     "sub": "Video 6",
-    "cuantos": 6,
+    "cuantos": 7,
     "valor": "Unicornios y doncellas: el porqué"
+   },
+   {
+    "clave": "WKV.express.v7_video",
+    "etiqueta": "Video 7: link de YouTube (un guion para no mostrarlo)",
+    "tipo": "texto",
+    "sel": "#mitologia-express [data-video-id]",
+    "n": 6,
+    "todos": false,
+    "sub": "Video 7",
+    "attr": "data-video-id",
+    "cuantos": 7,
+    "valor": ""
+   },
+   {
+    "clave": "WKV.express.v7_etiqueta",
+    "etiqueta": "Video 7: etiqueta",
+    "tipo": "texto",
+    "sel": "#mitologia-express .wkv-reel__tag",
+    "n": 6,
+    "todos": false,
+    "sub": "Video 7",
+    "cuantos": 7,
+    "valor": "Etiqueta"
+   },
+   {
+    "clave": "WKV.express.v7_titulo",
+    "etiqueta": "Video 7: título",
+    "tipo": "texto",
+    "sel": "#mitologia-express .wkv-reel__title",
+    "n": 6,
+    "todos": false,
+    "sub": "Video 7",
+    "cuantos": 7,
+    "valor": "Video 7"
    }
   ]
  },
@@ -732,7 +838,7 @@ export const GRUPOS_WALKIVER = [
     "todos": false,
     "sub": null,
     "cuantos": 1,
-    "valor": "Esculturas únicas e irrepetibles, hechas a mano en mi taller con materiales reciclados. Cada pieza incluye su certificado de autenticidad firmado."
+    "valor": "Esculturas de fantasía hechas con escultura tradicional, escultura digital y técnicas mixtas, en distintos materiales, también reciclados. Cada personaje sale en una edición limitada de 33 piezas y cada pieza incluye su certificado de autenticidad firmado."
    },
    {
     "clave": "WKV.verso.boton",
@@ -764,7 +870,7 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Tarjeta 1",
-    "cuantos": 3,
+    "cuantos": 2,
     "valor": "assets/wkv-bitacoras.webp"
    },
    {
@@ -775,8 +881,8 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Tarjeta 1",
-    "cuantos": 3,
-    "valor": "Bitácoras"
+    "cuantos": 2,
+    "valor": "Artefactos"
    },
    {
     "clave": "WKV.verso.c1_texto",
@@ -786,8 +892,8 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Tarjeta 1",
-    "cuantos": 3,
-    "valor": "Libretas con tapas esculpidas para escribir tus propias crónicas."
+    "cuantos": 2,
+    "valor": "Artefactos de fantasía oscura: misteriosos, inquietantes y con personalidad propia."
    },
    {
     "clave": "WKV.verso.c1_boton",
@@ -797,7 +903,7 @@ export const GRUPOS_WALKIVER = [
     "n": 0,
     "todos": false,
     "sub": "Tarjeta 1",
-    "cuantos": 3,
+    "cuantos": 2,
     "valor": "Ver piezas"
    },
    {
@@ -808,8 +914,8 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Tarjeta 2",
-    "cuantos": 3,
-    "valor": "assets/wkv-duendes.webp"
+    "cuantos": 2,
+    "valor": "assets/wkv-mandragoras.webp"
    },
    {
     "clave": "WKV.verso.c2_titulo",
@@ -819,8 +925,8 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Tarjeta 2",
-    "cuantos": 3,
-    "valor": "Duendes"
+    "cuantos": 2,
+    "valor": "Criaturas"
    },
    {
     "clave": "WKV.verso.c2_texto",
@@ -830,8 +936,8 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Tarjeta 2",
-    "cuantos": 3,
-    "valor": "Los habitantes traviesos de las Colinas Milarko."
+    "cuantos": 2,
+    "valor": "Seres fantásticos esculpidos uno a uno, con su especie y su carácter."
    },
    {
     "clave": "WKV.verso.c2_boton",
@@ -841,51 +947,7 @@ export const GRUPOS_WALKIVER = [
     "n": 1,
     "todos": false,
     "sub": "Tarjeta 2",
-    "cuantos": 3,
-    "valor": "Ver piezas"
-   },
-   {
-    "clave": "WKV.verso.c3_imagen",
-    "etiqueta": "Tarjeta 3: imagen",
-    "tipo": "ruta",
-    "sel": "#walkiverso .wkv-panel__media img",
-    "n": 2,
-    "todos": false,
-    "sub": "Tarjeta 3",
-    "cuantos": 3,
-    "valor": "assets/wkv-mandragoras.webp"
-   },
-   {
-    "clave": "WKV.verso.c3_titulo",
-    "etiqueta": "Tarjeta 3: título",
-    "tipo": "texto",
-    "sel": "#walkiverso .wkv-panel__title",
-    "n": 2,
-    "todos": false,
-    "sub": "Tarjeta 3",
-    "cuantos": 3,
-    "valor": "Mandrágoras"
-   },
-   {
-    "clave": "WKV.verso.c3_texto",
-    "etiqueta": "Tarjeta 3: texto",
-    "tipo": "texto",
-    "sel": "#walkiverso .wkv-panel__text",
-    "n": 2,
-    "todos": false,
-    "sub": "Tarjeta 3",
-    "cuantos": 3,
-    "valor": "Criaturas de raíz nacidas en Solantera."
-   },
-   {
-    "clave": "WKV.verso.c3_boton",
-    "etiqueta": "Tarjeta 3: botón",
-    "tipo": "texto",
-    "sel": "#walkiverso .wkv-panel__cta",
-    "n": 2,
-    "todos": false,
-    "sub": "Tarjeta 3",
-    "cuantos": 3,
+    "cuantos": 2,
     "valor": "Ver piezas"
    }
   ]

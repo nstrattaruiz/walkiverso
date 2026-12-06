@@ -1470,7 +1470,7 @@
      "clave": "FICHA.taller",
      "etiqueta": "Garantía: taller",
      "tipo": "texto",
-     "valor": "Hecha a mano en el taller"
+     "valor": "Creación original de Walkiver"
     },
     {
      "sub": null,
@@ -1946,6 +1946,13 @@
      "valor": "Ver todos los shorts"
     },
     {
+     "clave": "WKV.express.v1_video",
+     "etiqueta": "Video 1: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 1",
+     "valor": "0edAgoTCz10"
+    },
+    {
      "clave": "WKV.express.v1_etiqueta",
      "etiqueta": "Video 1: etiqueta",
      "tipo": "texto",
@@ -1958,6 +1965,13 @@
      "tipo": "texto",
      "sub": "Video 1",
      "valor": "¿Frankenstein es el monstruo?"
+    },
+    {
+     "clave": "WKV.express.v2_video",
+     "etiqueta": "Video 2: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 2",
+     "valor": "K1XKn9_DH-E"
     },
     {
      "clave": "WKV.express.v2_etiqueta",
@@ -1974,6 +1988,13 @@
      "valor": "¿El Mothman empezó con un animal real?"
     },
     {
+     "clave": "WKV.express.v3_video",
+     "etiqueta": "Video 3: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 3",
+     "valor": "tbHQ2_RAOLc"
+    },
+    {
      "clave": "WKV.express.v3_etiqueta",
      "etiqueta": "Video 3: etiqueta",
      "tipo": "texto",
@@ -1986,6 +2007,13 @@
      "tipo": "texto",
      "sub": "Video 3",
      "valor": "El Lobizón no nació de una sola leyenda"
+    },
+    {
+     "clave": "WKV.express.v4_video",
+     "etiqueta": "Video 4: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 4",
+     "valor": "0wFWpM71gLk"
     },
     {
      "clave": "WKV.express.v4_etiqueta",
@@ -2002,6 +2030,13 @@
      "valor": "¿Por qué los vampiros se vuelven murciélagos?"
     },
     {
+     "clave": "WKV.express.v5_video",
+     "etiqueta": "Video 5: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 5",
+     "valor": "49dvFE_C2_c"
+    },
+    {
      "clave": "WKV.express.v5_etiqueta",
      "etiqueta": "Video 5: etiqueta",
      "tipo": "texto",
@@ -2016,6 +2051,13 @@
      "valor": "¿Perdiste las llaves? Capaz fue un duende"
     },
     {
+     "clave": "WKV.express.v6_video",
+     "etiqueta": "Video 6: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 6",
+     "valor": "pzUEgoiYNW4"
+    },
+    {
      "clave": "WKV.express.v6_etiqueta",
      "etiqueta": "Video 6: etiqueta",
      "tipo": "texto",
@@ -2028,6 +2070,27 @@
      "tipo": "texto",
      "sub": "Video 6",
      "valor": "Unicornios y doncellas: el porqué"
+    },
+    {
+     "clave": "WKV.express.v7_video",
+     "etiqueta": "Video 7: link de YouTube (un guion para no mostrarlo)",
+     "tipo": "texto",
+     "sub": "Video 7",
+     "valor": ""
+    },
+    {
+     "clave": "WKV.express.v7_etiqueta",
+     "etiqueta": "Video 7: etiqueta",
+     "tipo": "texto",
+     "sub": "Video 7",
+     "valor": "Etiqueta"
+    },
+    {
+     "clave": "WKV.express.v7_titulo",
+     "etiqueta": "Video 7: título",
+     "tipo": "texto",
+     "sub": "Video 7",
+     "valor": "Video 7"
     }
    ]
   },
@@ -2053,7 +2116,7 @@
      "etiqueta": "Texto",
      "tipo": "texto-largo",
      "sub": null,
-     "valor": "Esculturas únicas e irrepetibles, hechas a mano en mi taller con materiales reciclados. Cada pieza incluye su certificado de autenticidad firmado."
+     "valor": "Esculturas de fantasía hechas con escultura tradicional, escultura digital y técnicas mixtas, en distintos materiales, también reciclados. Cada personaje sale en una edición limitada de 33 piezas y cada pieza incluye su certificado de autenticidad firmado."
     },
     {
      "clave": "WKV.verso.boton",
@@ -2081,14 +2144,14 @@
      "etiqueta": "Tarjeta 1: título",
      "tipo": "texto",
      "sub": "Tarjeta 1",
-     "valor": "Bitácoras"
+     "valor": "Artefactos"
     },
     {
      "clave": "WKV.verso.c1_texto",
      "etiqueta": "Tarjeta 1: texto",
      "tipo": "texto",
      "sub": "Tarjeta 1",
-     "valor": "Libretas con tapas esculpidas para escribir tus propias crónicas."
+     "valor": "Artefactos de fantasía oscura: misteriosos, inquietantes y con personalidad propia."
     },
     {
      "clave": "WKV.verso.c1_boton",
@@ -2102,55 +2165,27 @@
      "etiqueta": "Tarjeta 2: imagen",
      "tipo": "ruta",
      "sub": "Tarjeta 2",
-     "valor": "assets/wkv-duendes.webp"
+     "valor": "assets/wkv-mandragoras.webp"
     },
     {
      "clave": "WKV.verso.c2_titulo",
      "etiqueta": "Tarjeta 2: título",
      "tipo": "texto",
      "sub": "Tarjeta 2",
-     "valor": "Duendes"
+     "valor": "Criaturas"
     },
     {
      "clave": "WKV.verso.c2_texto",
      "etiqueta": "Tarjeta 2: texto",
      "tipo": "texto",
      "sub": "Tarjeta 2",
-     "valor": "Los habitantes traviesos de las Colinas Milarko."
+     "valor": "Seres fantásticos esculpidos uno a uno, con su especie y su carácter."
     },
     {
      "clave": "WKV.verso.c2_boton",
      "etiqueta": "Tarjeta 2: botón",
      "tipo": "texto",
      "sub": "Tarjeta 2",
-     "valor": "Ver piezas"
-    },
-    {
-     "clave": "WKV.verso.c3_imagen",
-     "etiqueta": "Tarjeta 3: imagen",
-     "tipo": "ruta",
-     "sub": "Tarjeta 3",
-     "valor": "assets/wkv-mandragoras.webp"
-    },
-    {
-     "clave": "WKV.verso.c3_titulo",
-     "etiqueta": "Tarjeta 3: título",
-     "tipo": "texto",
-     "sub": "Tarjeta 3",
-     "valor": "Mandrágoras"
-    },
-    {
-     "clave": "WKV.verso.c3_texto",
-     "etiqueta": "Tarjeta 3: texto",
-     "tipo": "texto",
-     "sub": "Tarjeta 3",
-     "valor": "Criaturas de raíz nacidas en Solantera."
-    },
-    {
-     "clave": "WKV.verso.c3_boton",
-     "etiqueta": "Tarjeta 3: botón",
-     "tipo": "texto",
-     "sub": "Tarjeta 3",
      "valor": "Ver piezas"
     }
    ]

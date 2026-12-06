@@ -2,45 +2,26 @@
  * Walkiver · Reels colgando
  * - La hilera se arrastra con el mouse (en celular, con el dedo, de forma nativa).
  * - Flechas y barra de progreso.
- * - Al tocar un reel se abre un reproductor vertical en un <dialog>, con anterior y siguiente.
- *   El iframe se crea al abrir y se elimina al cerrar.
+ * - Al tocar un reel, el video se reproduce ahí mismo, dentro de su tarjeta (diciembre 2026: "reproducidos dentro de la
+ *   página"). Uno por vez: al abrir otro, el anterior se cierra. El iframe se crea al tocar y se elimina al cerrar.
+ * - Los videos se cambian desde el panel (link de YouTube): el id se lee al tocar, y los lugares sin video no se muestran.
  */
 class WkvReels extends HTMLElement {
   #abort = null;
-  #ids = [];
-  #current = -1;
 
   connectedCallback() {
     this.#abort = new AbortController();
     const { signal } = this.#abort;
 
     this.track = this.querySelector('.wkv-reels__track');
-    this.dialog = this.querySelector('.wkv-reels__dialog');
-    this.player = this.querySelector('.wkv-reels__player');
     this.arrows = Array.from(this.querySelectorAll('.wkv-reels__arrow'));
     this.bar = this.querySelector('.wkv-reels__progress');
-    this.#ids = Array.from(this.querySelectorAll('[data-video-id]')).map((el) => el.dataset.videoId);
+    this.#miniaturas();
 
     this.addEventListener('click', this.#onClick, { signal });
     this.track?.addEventListener('scroll', () => this.#update(), { signal, passive: true });
     window.addEventListener('resize', () => this.#update(), { signal, passive: true });
-    this.dialog?.addEventListener('close', () => this.player?.replaceChildren(), { signal });
-    this.dialog?.addEventListener(
-      'click',
-      (event) => {
-        if (event.target === this.dialog) this.dialog.close();
-      },
-      { signal }
-    );
-    this.dialog?.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'ArrowRight') this.#step(1);
-        if (event.key === 'ArrowLeft') this.#step(-1);
-      },
-      { signal }
-    );
-
+    this.addEventListener('keydown', (event) => { if (event.key === 'Escape') this.#cerrar(); }, { signal });
     this.#initDrag(signal);
     this.#update();
   }
@@ -58,18 +39,67 @@ class WkvReels extends HTMLElement {
       this.#scroll(Number(arrow.dataset.dir));
       return;
     }
-    if (target.closest('.wkv-reels__close')) {
-      this.dialog?.close();
-      return;
-    }
-    const step = target.closest('.wkv-reels__step');
-    if (step instanceof HTMLElement) {
-      this.#step(Number(step.dataset.step));
+    if (target.closest('.wkv-reel__cerrar')) {
+      this.#cerrar();
       return;
     }
     const card = target.closest('[data-video-id]');
-    if (card instanceof HTMLElement) this.#open(this.#ids.indexOf(card.dataset.videoId));
+    if (card instanceof HTMLElement) this.#reproducir(card);
   };
+
+  // Miniatura vertical de YouTube y, si no existe, la común. Los lugares sin video quedan ocultos.
+  #miniaturas() {
+    this.querySelectorAll('[data-video-id]').forEach((card) => {
+      const id = card.dataset.videoId?.trim();
+      const reel = card.closest('.wkv-reel');
+      if (reel) reel.hidden = !id;
+      const img = card.querySelector('.wkv-reel__media img');
+      if (!img || !id) return;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      };
+      if (!img.getAttribute('src')) img.src = `https://i.ytimg.com/vi/${id}/oar2.jpg`;
+    });
+    this.#update();
+  }
+
+  // Lo llama la página cuando el panel cambia un video
+  refrescar() {
+    this.#cerrar();
+    this.#miniaturas();
+  }
+
+  #cerrar() {
+    this.querySelectorAll('.wkv-reel.is-playing').forEach((reel) => {
+      reel.classList.remove('is-playing');
+      reel.querySelector('.wkv-reel__video')?.remove();
+    });
+  }
+
+  #reproducir(card) {
+    const videoId = card.dataset.videoId?.trim();
+    const reel = card.closest('.wkv-reel');
+    if (!videoId || !reel) return;
+    this.#cerrar();
+    const params = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0', modestbranding: '1', loop: '1', playlist: videoId });
+    const caja = document.createElement('div');
+    caja.className = 'wkv-reel__video';
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
+    iframe.title = card.getAttribute('aria-label')?.replace(/^Ver video: /, '') || 'Video de Walkiver';
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    const cerrar = document.createElement('button');
+    cerrar.type = 'button';
+    cerrar.className = 'wkv-reel__cerrar';
+    cerrar.setAttribute('aria-label', 'Cerrar video');
+    cerrar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    caja.append(iframe, cerrar);
+    card.after(caja);
+    reel.classList.add('is-playing');
+    cerrar.focus({ preventScroll: true });
+  }
 
   #initDrag(signal) {
     const track = this.track;
@@ -138,36 +168,6 @@ class WkvReels extends HTMLElement {
       const progress = scrollable ? visible + (1 - visible) * (this.track.scrollLeft / max) : 1;
       this.bar.style.setProperty('--p', progress.toFixed(3));
     }
-  }
-
-  #step(direction) {
-    if (this.#current < 0 || this.#ids.length < 2) return;
-    const next = (this.#current + direction + this.#ids.length) % this.#ids.length;
-    this.#open(next);
-  }
-
-  #open(index) {
-    const videoId = this.#ids[index];
-    if (!this.dialog || !this.player || !videoId) return;
-    this.#current = index;
-    const params = new URLSearchParams({
-      autoplay: '1',
-      playsinline: '1',
-      rel: '0',
-      modestbranding: '1',
-      loop: '1',
-      playlist: videoId,
-    });
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params}`;
-    iframe.title = 'Video de Walkiver';
-    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    iframe.allowFullscreen = true;
-    this.player.replaceChildren(iframe);
-    this.dialog.querySelectorAll('.wkv-reels__step').forEach((button) => {
-      button.hidden = this.#ids.length < 2;
-    });
-    if (!this.dialog.open) this.dialog.showModal();
   }
 }
 

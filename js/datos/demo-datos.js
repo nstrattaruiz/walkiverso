@@ -43,7 +43,10 @@ const PRODUCTOS_BASE = [
 // El e-book usa el mismo código que la página de Walkiver (walkiver/plataforma.js)
 // Como en el panel: cada pieza está en su categoría principal y en su subcategoría ("criaturas" y "criaturas-duendes");
 // las piezas únicas, además, en la subcategoría OOAK
+// Duendes y pixies son del emprendimiento anterior: piezas únicas (OOAK), en su propia categoría y no mezcladas con las criaturas
+const OOAK = ['Duende', 'Pixie'];
 const conCategorias = (p) => {
+  if (OOAK.includes(p.attributes?.Especie)) return { ...p, categories: ['ooak'] };
   const [principal, ...resto] = p.categories;
   const hijas = resto.map((c) => `${principal}-${c}`);
   if (p.tags?.includes('pieza-unica')) hijas.push(`${principal}-ooak`);
@@ -53,10 +56,9 @@ export const PRODUCTOS = PRODUCTOS_BASE.map((p) => conCategorias(p.title === 'So
 
 /** Categorías del panel de ejemplo, en su orden. Hay algunas vacías a propósito: la web no las muestra. */
 export const CATEGORIAS = [
-  ['criaturas', 'Criaturas'], ['criaturas-duendes', 'Duendes', 'criaturas'], ['criaturas-ooak', 'OOAK', 'criaturas'],
-  ['criaturas-mandragoras', 'Mandrágoras', 'criaturas'], ['criaturas-minidragoras', 'Minidrágoras', 'criaturas'], ['criaturas-pixies', 'Pixies', 'criaturas'],
+  ['criaturas', 'Criaturas'], ['criaturas-mandragoras', 'Mandrágoras', 'criaturas'], ['criaturas-minidragoras', 'Minidrágoras', 'criaturas'],
   ['criaturas-trolls', 'Trolls', 'criaturas'], ['artefactos', 'Artefactos'], ['artefactos-bitacoras', 'Bitácoras', 'artefactos'],
-  ['ilustraciones', 'Ilustraciones'], ['e-books', 'E-books'], ['cursos', 'Cursos'],
+  ['artefactos-macetas', 'Macetas', 'artefactos'], ['ooak', 'OOAK'], ['ilustraciones', 'Ilustraciones'], ['e-books', 'E-books'], ['cursos', 'Cursos'],
 ];
 
 const leccion = (i, total) => ({ id: `l${i}`, title: `Lección ${i} · título a definir`, section: i <= total / 2 ? 'Primera parte' : 'Segunda parte', locked: i > 1, preview: i === 1, done: false, embedUrl: null, videoUrl: null, html: i === 1 ? '<p>Esta es la vista previa de la primera lección. El contenido del curso se carga en el panel.</p>' : '', resources: [] });

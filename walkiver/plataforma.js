@@ -19,7 +19,14 @@ function aplicarTextos(textos) {
     if (typeof v !== 'string' || !v.trim()) continue;
     const todos = [...document.querySelectorAll(c.sel)];
     for (const el of c.todos ? todos : [todos[c.n]].filter(Boolean)) {
-      if (c.tipo === 'ruta') { el.src = v.trim(); el.removeAttribute('srcset'); }
+      if (c.attr === 'data-video-id') {
+        // Link de YouTube (watch, shorts, youtu.be o el id solo). Un guion saca el video.
+        const id = v.trim() === '-' ? '' : (/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{6,})/.exec(v)?.[1] ?? (/^[\w-]{6,}$/.test(v.trim()) ? v.trim() : ''));
+        if (id === el.dataset.videoId) continue;
+        el.dataset.videoId = id;
+        el.querySelector('img')?.removeAttribute('src');
+      } else if (c.attr) el.setAttribute(c.attr, v.trim());
+      else if (c.tipo === 'ruta') { el.src = v.trim(); el.removeAttribute('srcset'); }
       else if (c.tipo === 'titulo' || c.tipo === 'parrafos') el.innerHTML = aHtml[c.tipo](v);
       else {
         // Solo el texto: los íconos y los números que acompañan (flechas, puntos) quedan como están
@@ -28,6 +35,12 @@ function aplicarTextos(textos) {
       }
     }
   }
+  // Videos cortos: el nombre que se lee en voz alta sigue al título, y las miniaturas se rehacen con los videos nuevos
+  document.querySelectorAll('#mitologia-express .wkv-reel').forEach((reel) => {
+    const titulo = reel.querySelector('.wkv-reel__title')?.textContent.trim();
+    if (titulo) reel.querySelector('[data-video-id]')?.setAttribute('aria-label', `Ver video: ${titulo}`);
+  });
+  customElements.whenDefined('wkv-reels').then(() => document.querySelector('wkv-reels')?.refrescar());
 }
 
 // Mientras Walkurio no esté publicado (js/config.js), nada de esta página lleva al planeta: se saca del menú

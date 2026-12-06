@@ -3,6 +3,9 @@
 // Si el panel no tiene categorías cargadas, la tienda y el menú se arman como antes (por tipo y especie).
 import { tienda } from './tienda.js';
 import { plano } from '../ui/util.js';
+import { MARCAS } from '../config.js';
+
+const guiones = (t) => plano(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 let promesa = null;
 const todas = () => (promesa ??= tienda.categorias().catch(() => []));
@@ -13,7 +16,9 @@ const todas = () => (promesa ??= tienda.categorias().catch(() => []));
  */
 export async function categoriasCon(piezas) {
   const lista = await todas();
-  const de = (handle) => piezas.filter((x) => (x.categories ?? []).some((c) => plano(c) === plano(handle)));
+  // Las piezas únicas (OOAK) cuentan solo en la categoría OOAK: un "Duendes" con solo piezas OOAK no aparece
+  const esOoak = (h) => { const g = guiones(h); return MARCAS.unica.nombres.some((n) => g === n || g.endsWith(`-${n}`)); };
+  const de = (handle) => piezas.filter((x) => (x.categories ?? []).some((c) => plano(c) === plano(handle)) && (!x.isUnique || esOoak(handle)));
   const armar = (c) => {
     const suyas = de(c.handle);
     return { handle: c.handle, name: c.name, cuantas: suyas.length, muestra: suyas.find((x) => x.image) ?? suyas[0] ?? null };

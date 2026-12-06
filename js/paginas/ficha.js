@@ -2,7 +2,7 @@
 import { $, $$, app, esc, estado, flecha, icono, ir, mano, reducido, titular } from '../ui/util.js';
 import { tienda } from '../datos/tienda.js';
 import { pieza, obras, NOMBRE, porDisponibilidad } from '../datos/modelo.js';
-import { arte, insignia, fila } from '../ui/tarjeta.js';
+import { arte, insignia, fila, metaDe } from '../ui/tarjeta.js';
 import { corazon } from '../ui/favoritos.js';
 import { abrirCarrito } from '../ui/carrito.js';
 import { abrirModal, faq, raices } from '../ui/piezas.js';
@@ -25,8 +25,8 @@ const certificado = (pz) => abrirModal(`
   </div>`, { titulo: 'Certificado de autenticidad' });
 
 export async function ficha(handle) {
-  const p = await tienda.productos.uno(handle);
-  const pz = pieza(p);
+  const [p, cats] = await Promise.all([tienda.productos.uno(handle), tienda.categorias().catch(() => [])]);
+  const pz = pieza(p, cats);
   const n = NOMBRE[pz.tipo];
   const esObra = pz.tipo === 'criatura' || pz.tipo === 'artefacto';
   titular(pz.name);
@@ -34,7 +34,7 @@ export async function ficha(handle) {
   const elegido = [...(p.variants.find((v) => v.available)?.options ?? p.variants[0]?.options ?? [])];
   const variante = () => p.variants.find((v) => (v.options ?? []).every((x, i) => x === elegido[i])) ?? null;
   const fotos = pz.images.length ? pz.images : [null];
-  const meta = [pz.especieTexto, pz.technique].filter(Boolean);
+  const meta = metaDe(pz);
   const volver = pz.tipo === 'criatura' || pz.tipo === 'artefacto' ? `/tienda?tipo=${pz.tipo}` : '/cursos';
 
   app.innerHTML = `
@@ -51,7 +51,7 @@ export async function ficha(handle) {
 
         <div class="wk-ficha__info">
           <nav class="wk-migas" aria-label="Estás en"><a href="/tienda" data-link>Tienda</a><span aria-hidden="true">/</span><a href="${volver}" data-link>${esc(pz.tipo === 'criatura' ? 'Criaturas' : pz.tipo === 'artefacto' ? 'Artefactos' : 'Academia')}</a></nav>
-          <div class="wk-ficha__insignias">${insignia(pz, { conWalkiverso: true })}</div>
+          <div class="wk-ficha__insignias">${insignia(pz)}</div>
           <h1 class="wk-titulo">${esc(pz.name)}</h1>
           ${meta.length ? `<p class="wk-ficha__meta">${meta.map((m, i) => `<span${i ? ' class="wk-ficha__tecnica"' : ''}>${esc(m)}</span>`).join('')}</p>` : ''}
 
@@ -83,9 +83,9 @@ export async function ficha(handle) {
               </form>` : ''}
             </div>`}
             ${esObra ? `<ul class="wk-ficha__garantias">
-              <li>${icono('i-pin')}<span>${esc(FICHA.envios)}</span></li>
-              <li>${icono('i-bag')}<span>${esc(FICHA.pagos)}</span></li>
-              <li>${mano('wk-mano--lista')}<span>${esc(FICHA.taller)}</span></li>
+              <li><span class="wk-ficha__ico">${icono('i-pin')}</span><span>${esc(FICHA.envios)}</span></li>
+              <li><span class="wk-ficha__ico">${icono('i-bag')}</span><span>${esc(FICHA.pagos)}</span></li>
+              <li><span class="wk-ficha__ico">${mano('wk-mano--lista')}</span><span>${esc(FICHA.taller)}</span></li>
             </ul>` : ''}
           </div>
 
@@ -94,8 +94,8 @@ export async function ficha(handle) {
           <div class="wk-prosa wk-ficha__descripcion">${pz.description}</div>
 
           <dl class="wk-datos">
-            ${pz.type ? `<div><dt>Tipo</dt><dd>${esc(pz.type)}</dd></div>` : ''}
-            ${pz.species ? `<div><dt>${pz.tipo === 'criatura' ? 'Especie' : 'Clase'}</dt><dd>${esc(pz.species)}</dd></div>` : ''}
+            ${pz.type ? `<div><dt>Tipo</dt><dd>${pz.isUnique ? 'OOAK' : esc(pz.type)}</dd></div>` : ''}
+            ${pz.species ? `<div><dt>${pz.tipo === 'artefacto' && !pz.isUnique ? 'Tipo de artefacto' : 'Especie'}</dt><dd>${esc(pz.species)}</dd></div>` : ''}
             ${pz.technique ? `<div><dt>Técnica</dt><dd>${esc(pz.technique)}</dd></div>` : ''}
             ${pz.materials.length ? `<div><dt>Materiales</dt><dd>${esc(pz.materials.join(', '))}</dd></div>` : ''}
             ${pz.nivel ? `<div><dt>Nivel</dt><dd>${esc(pz.nivel)}</dd></div>` : ''}
@@ -110,7 +110,16 @@ export async function ficha(handle) {
       ${raices()}
       <div class="wk-cont wk-historia__grilla">
         ${pz.story ? `<div data-ver><span class="wk-sobre">Su historia</span><p class="wk-historia__texto wk-display">${esc(pz.story)}</p></div>` : ''}
-        ${esObra ? `<aside class="wk-historia__cuidados" data-ver style="--d:1"><h2 class="wk-titulo wk-titulo--s">${esc(FICHA.cuidadosTitulo)}</h2><p>${esc(FICHA.cuidados)}</p><a class="wk-enlace" href="/#dudas" data-link>Más dudas frecuentes ${flecha}</a></aside>` : ''}
+        ${esObra ? `<aside class="wk-historia__cuidados" data-ver style="--d:1">
+          <div class="wk-cuidado__arte" aria-hidden="true">
+            <span class="wk-cuidado__luz"></span><span class="wk-cuidado__pieza"></span><span class="wk-cuidado__base"></span>
+            ${[1, 2, 3, 4, 5, 6].map((k) => `<i class="wk-cuidado__polvo" style="--k:${k}"></i>`).join('')}
+            <svg class="wk-cuidado__pincel" viewBox="0 0 120 40"><rect x="44" y="16" width="74" height="8" rx="4" fill="currentColor" opacity=".85"/><rect x="30" y="13" width="18" height="14" rx="2" fill="currentColor" opacity=".55"/><path d="M31 13 C18 12 6 16 2 20 C6 24 18 28 31 27 Z" fill="#4C8ED9" opacity=".8"/></svg>
+          </div>
+          <div class="wk-cuidado__texto"><h2 class="wk-titulo wk-titulo--s">${esc(FICHA.cuidadosTitulo)}</h2>
+          <ul class="wk-cuidado__lista">${FICHA.cuidados.split(/(?<=[.!])\s+/).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+          <a class="wk-enlace" href="/#dudas" data-link>Más dudas frecuentes ${flecha}</a></div>
+        </aside>` : ''}
       </div>
     </section>` : ''}
 

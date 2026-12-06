@@ -5,7 +5,7 @@
 import { $, $$, app, esc, estado, flecha, icono, plano, reducido, titular } from '../ui/util.js';
 import { tienda } from '../datos/tienda.js';
 import { catalogo, porDisponibilidad } from '../datos/modelo.js';
-import { arte, insignia, tarjeta, fila } from '../ui/tarjeta.js';
+import { arte, insignia, tarjeta, fila, metaDe } from '../ui/tarjeta.js';
 import { abrirModal, cerrarModal, raices } from '../ui/piezas.js';
 import { NOMBRE, precio } from '../datos/modelo.js';
 import { puertas, activarPuertas } from '../secciones/puertas.js';
@@ -146,7 +146,9 @@ const vitrina = ({ id, tema, piezas, clase = '', enlace, raiz, ...cab }) => (pie
     </div>
   </section>` : '');
 
-// ---------------------------------------------------------------- así nacen las criaturas + el orbe
+// ---------------------------------------------------------------- así nacen las criaturas + la mano del logo
+// (06/12/2026, documento de Nico: en lugar del orbe, la mano del logo se va abriendo con cada paso y en el último abre
+// el ojo y parpadea. Está hecha con la silueta img/mano.png recortada en palma y cuatro dedos.)
 const proceso = () => `
   <section class="wk-seccion wk-papel wk-proceso wk-con-raices" id="proceso">
     ${raices()}
@@ -154,10 +156,11 @@ const proceso = () => `
       ${cabecera({ sobre: T.PROCESO.sobre, titulo: esc(T.PROCESO.titulo), texto: T.PROCESO.texto })}
       <div class="wk-proceso__cuerpo">
         <div class="wk-orbe" data-ver style="--luz:0">
-          <div class="wk-orbe__esfera" aria-hidden="true">
-            <span class="wk-orbe__luz"></span>
-            <span class="wk-orbe__ojo">${icono('i-ojo')}</span>
-            <span class="wk-orbe__aro"></span>
+          <div class="wk-manoabre" aria-hidden="true">
+            <span class="wk-manoabre__halo"></span>
+            <span class="wk-manoabre__parte wk-manoabre__parte--palma"></span>
+            ${[1, 2, 3, 4].map((k) => `<span class="wk-manoabre__parte wk-manoabre__parte--d${k}"></span>`).join('')}
+            <span class="wk-manoabre__parpado"></span>
           </div>
           <p class="wk-orbe__texto" id="orbe-texto" aria-live="polite">${esc(T.PROCESO.orbe)}</p>
           <p class="wk-orbe__cuenta"><b id="orbe-n">0</b> de ${T.PROCESO.pasos.length}</p>
@@ -198,6 +201,9 @@ function activarProceso() {
     // El orbe sigue al paso en el que estás (no a los ya vistos): en el último, la criatura abre los ojos; si volvés
     // atrás, los cierra y vuelve el texto del principio
     orbe.style.setProperty('--luz', ((i + 1) / pasos.length).toFixed(3));
+    // Cada dedo se despliega en su tramo: los cuatro quedan abiertos en el anteúltimo paso y en el último se abre el ojo
+    const abiertos = pasos.length > 2 ? (i / (pasos.length - 2)) * 4 : 4;
+    [1, 2, 3, 4].forEach((k) => orbe.style.setProperty(`--d${k}`, Math.min(1, Math.max(0, abiertos - (k - 1))).toFixed(3)));
     $('#orbe-n').textContent = i + 1;
     const despierta = i === pasos.length - 1;
     if (despierta !== orbe.classList.contains('is-despierta')) {
@@ -393,7 +399,7 @@ function activarDuendes(lista) {
         <span class="wk-sobre">${esc(T.DUENDES.eligio)}</span>
         <div class="wk-elegido__arte">${arte(pz, { ancho: 640, sizes: '320px' })}<div class="wk-card__insignias">${insignia(pz)}</div></div>
         <h2 class="wk-titulo wk-titulo--m">${esc(pz.name)}</h2>
-        <p class="wk-card__meta">${[pz.especieTexto, pz.technique].filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="wk-card__meta">${metaDe(pz).map(esc).join(' · ')}</p>
         <p class="wk-elegido__precio">${precio(pz)}</p>
         <div class="wk-botones">
           <a class="wk-btn wk-btn--tinta" href="/producto/${encodeURIComponent(pz.handle)}" data-link data-cerrar>${esc(NOMBRE.criatura.ver)} ${flecha}</a>

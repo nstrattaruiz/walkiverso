@@ -1306,3 +1306,127 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
 .wk-contacto__form .wk-vuelo__cielo { animation: wk-cielo-cierra 0.7s ease 2.5s forwards; }
 @keyframes wk-cielo-cierra { to { height: 0; } }
 @media (prefers-reduced-motion: reduce) { .wk-contacto__form .wk-vuelo__cielo { animation: none; } }
+
+/* =========================================================
+   06/12/2026 · Cambios del documento de Nico
+   ========================================================= */
+/* Barra con más presencia, como la de Walkiver: logo y letras más grandes, barra un poco más alta */
+.ns-header { --ns-bar-h: 64px; }
+.ns-header.is-scrolled, .ns-header.is-open { --ns-bar-h: 58px; }
+.ns-brand img { width: 186px; }
+.ns-nav a { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.14em; }
+.wk-barra-enlace { font-size: 0.98rem; }
+.ns-bar .ns-cta { font-size: 0.98rem; }
+@media (max-width: 749px) {
+  .ns-header { --ns-bar-h: 58px; }
+  .ns-header.is-scrolled, .ns-header.is-open { --ns-bar-h: 54px; }
+  .ns-brand img { width: 136px; }
+}
+/* En compu el menú en línea ya tiene todo: sin el ☰ (en tablet y celular sigue igual) */
+@media (min-width: 1100px) {
+  .ns-header { grid-template-columns: minmax(0, 1fr); }
+  .ns-header > .ns-menu-btn { display: none; }
+  .ns-header > .ns-bar, .ns-header > .ns-panel { grid-column: 1; }
+  .ns-header > .ns-panel { display: none; }
+  .ns-nav { translate: none; }
+}
+/* Menú grande (tablet): la pieza nueva de la derecha no crece sin límite */
+.wk-panel-nuevas { width: min(100%, 420px); justify-self: end; }
+.wk-panel-nuevas__pila { aspect-ratio: 4 / 3; max-height: 46vh; }
+
+/* Títulos con la letra del hero (la del logo, enderezada como en "Arte, Magia y Folklore").
+   Los títulos chicos (fichas de formularios, pasos) siguen en la sans para leerse bien. */
+.wk-titulo:not(.wk-titulo--s), .wk-puerta__titulo {
+  font-family: var(--wk-magia); font-weight: 600; letter-spacing: 0; line-height: 1.08;
+  transform: skewX(10deg);
+}
+.wk-titulo:not(.wk-titulo--s) { font-size: clamp(2.2rem, 4.6vw, 3.7rem); }
+.wk-titulo--m:not(.wk-titulo--s) { font-size: clamp(1.8rem, 3.3vw, 2.7rem); }
+.wk-puerta__titulo { font-size: clamp(2.3rem, 4.2vw, 3.6rem); }
+/* los que entran con la animación de aparición conservan el enderezado */
+.js .wk-titulo[data-ver]:not(.wk-titulo--s) { transform: translateY(22px) skewX(10deg); }
+.js .wk-titulo[data-ver].is-visto:not(.wk-titulo--s) { transform: skewX(10deg); }
+/* "cobran vida" ya está dentro de un título enderezado */
+.wk-universo .wk-titulo em { transform: none; }
+/* Contacto · Seguinos: al pasar el mouse el ícono se sigue viendo (antes el círculo se llenaba y lo tapaba) */
+.wk-contacto__redes a { width: 36px; height: 36px; transition: border-color 0.25s, background-color 0.25s, color 0.25s, transform 0.35s var(--wk-ease); }
+.wk-contacto__redes a svg { width: 17px; height: 17px; }
+.wk-contacto__redes a:hover, .wk-contacto__redes a:focus-visible { background: color-mix(in srgb, var(--blue-glow) 22%, transparent); border-color: var(--acento); color: var(--blue-deep); transform: translateY(-2px); }
+/* Menú de Tienda: una categoría sin subcategorías (OOAK) va directo, con la misma letra que las pestañas */
+.ns-nav .wk-mega__directo { padding: 8px 0; color: rgb(255 255 255 / 0.6); font: 600 1.05rem/1.2 var(--wk-display); letter-spacing: 0; text-transform: none; transition: color 0.2s; }
+.ns-nav .wk-mega__directo:hover, .ns-nav .wk-mega__directo:focus-visible { color: var(--white); }
+.ns-nav .wk-mega__directo span { color: var(--blue-glow); }
+
+/* Ficha: los tres avisos (envíos, cuotas, creación original) alineados igual, cada ícono en el mismo círculo */
+.wk-ficha__garantias { align-items: start; gap: 14px; }
+.wk-ficha__garantias li { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 10px; }
+.wk-ficha__ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--blue-glow) 20%, transparent); color: var(--acento); }
+.wk-ficha__ico svg, .wk-ficha__ico .wk-mano--lista { width: 20px; height: 20px; }
+/* Fotos limpias: sin el granulado. Queda la viñeta (la sombra de los bordes) */
+.wk-hero__fotos::after, .wk-puerta--foto .wk-puerta__fondo::after { background-image: radial-gradient(120% 90% at 50% 40%, transparent 46%, rgb(4 15 38 / 0.7)); mix-blend-mode: normal; background-blend-mode: normal; }
+/* Fotos de producto fijas al deslizar en celular: sin el arrastre ni el menú de imagen del navegador */
+.wk-card img, .wk-card a, .wk-elegido img, .wk-ficha__galeria img, .wk-puerta img, .wk-panel-nuevas img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+.wk-card__marco, .wk-ficha__principal { -webkit-user-select: none; user-select: none; }
+
+/* "Así nacen las criaturas": la mano del logo se abre con cada paso (06/12/2026, en lugar del orbe).
+   La silueta (img/mano.png) va en cinco capas recortadas: palma con pulgar y cuatro dedos que giran desde su base.
+   --d1…--d4 (0 cerrado, 1 abierto) los pone inicio.js; en el último paso (.is-despierta) se abre el ojo y parpadea. */
+.wk-manoabre { position: relative; width: clamp(190px, 22vw, 290px); aspect-ratio: 1; }
+.wk-manoabre__halo { position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(circle, rgb(143 197 255 / calc(0.12 + var(--luz) * 0.4)), transparent 62%); transition: background 1.2s ease; }
+.wk-manoabre__parte { position: absolute; inset: 0; background: linear-gradient(200deg, var(--blue-mid), var(--blue-dark) 70%); -webkit-mask: url('../img/mano.png') center / contain no-repeat; mask: url('../img/mano.png') center / contain no-repeat; filter: drop-shadow(0 0 calc(2px + var(--luz) * 16px) rgb(76 142 217 / calc(0.2 + var(--luz) * 0.5))); transition: transform 1.1s var(--wk-ease), opacity 1.1s ease; }
+.wk-manoabre__parte--palma { clip-path: polygon(0 0, 38.9% 0, 39.3% 43.2%, 53.2% 37.9%, 60.7% 54.5%, 59.8% 67.9%, 61.6% 75%, 67% 100%, 0 100%); }
+.wk-manoabre__parte--d1 { --a: var(--d1, 0); --giro: 78deg; transform-origin: 47.3% 41.1%; clip-path: polygon(38.9% 0, 79.6% 0, 55.5% 41%, 40% 47.5%); }
+.wk-manoabre__parte--d2 { --a: var(--d2, 0); --giro: 58deg; transform-origin: 57.1% 47.3%; clip-path: polygon(53.2% 37.9%, 79.6% 0, 100% 0, 100% 30.4%, 60.7% 54.5%, 57% 56%, 50.5% 41%); }
+.wk-manoabre__parte--d3 { --a: var(--d3, 0); --giro: 40deg; transform-origin: 60.7% 65.2%; clip-path: polygon(60.7% 54.5%, 100% 30.4%, 100% 55.4%, 61.6% 75%, 57.5% 74%, 56.5% 56%); }
+.wk-manoabre__parte--d4 { --a: var(--d4, 0); --giro: 24deg; transform-origin: 65.2% 82.1%; clip-path: polygon(61.6% 75%, 100% 55.4%, 100% 100%, 62% 100%, 58% 76%); }
+.wk-manoabre__parte:not(.wk-manoabre__parte--palma) {
+  transform: rotate(calc((1 - var(--a)) * var(--giro))) scale(calc(0.5 + var(--a) * 0.5));
+  opacity: calc(0.4 + var(--a) * 0.6);
+}
+/* Párpado: tapa el ojo de la palma hasta el último paso */
+.wk-manoabre__parpado { position: absolute; left: 33.8%; top: 45.4%; width: 14%; height: 24%; border-radius: 50%; background: #12397a; transform-origin: 50% 50%; transition: transform 0.9s var(--wk-ease); }
+.wk-manoabre__parpado::after { content: ''; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--blue-glow); opacity: 0.7; }
+.wk-orbe.is-despierta .wk-manoabre__parpado { transform: scaleX(0); animation: wk-mano-parpadeo 5.5s 1.4s ease-in-out infinite; }
+@keyframes wk-mano-parpadeo { 0%, 90%, 100% { transform: scaleX(0); } 94%, 95% { transform: scaleX(1); } }
+@media (max-width: 1099px) {
+  .wk-orbe .wk-manoabre { grid-row: span 2; width: clamp(120px, 24vw, 180px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-manoabre__parte, .wk-manoabre__parpado { transition-duration: 0.01s; }
+  .wk-orbe.is-despierta .wk-manoabre__parpado { animation: none; }
+}
+
+/* Ficha · "Cómo cuidarla" (06/12/2026): ya no queda corrida a un costado. Ocupa el ancho, centrada, con una escena chica:
+   un pincel seco que limpia la pieza y el polvo que cae. Los consejos salen del texto del panel, una oración por línea. */
+.wk-historia__grilla { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.wk-historia__grilla > div[data-ver] { max-width: 62ch; }
+.wk-historia__grilla > :only-child { max-width: none; }
+.wk-historia__cuidados { width: min(100%, 1100px); grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(22px, 4vw, 56px); padding: clamp(24px, 3.4vw, 48px); text-align: left; }
+.wk-cuidado__texto { display: grid; gap: 14px; justify-items: start; }
+.wk-cuidado__lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; color: var(--fg-2); }
+.wk-cuidado__lista li { position: relative; padding-left: 26px; }
+.wk-cuidado__lista li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, var(--blue-light) 30%, rgb(76 142 217 / 0.2) 32%); }
+.wk-cuidado__arte { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1; justify-self: center; color: var(--blue-dark); }
+.wk-cuidado__luz { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgb(143 197 255 / 0.4), transparent 65%); }
+.wk-cuidado__pieza { position: absolute; left: 25%; top: 18%; width: 50%; aspect-ratio: 1; background: linear-gradient(200deg, var(--blue-mid), var(--blue-dark) 70%); -webkit-mask: url('../img/mano.png') center / contain no-repeat; mask: url('../img/mano.png') center / contain no-repeat; }
+.wk-cuidado__base { position: absolute; left: 22%; right: 22%; top: 66%; height: 8%; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--blue-light), var(--blue-dark)); box-shadow: 0 10px 18px -10px rgb(4 15 38 / 0.6); }
+.wk-cuidado__pincel { position: absolute; left: 50%; top: 30%; width: 52%; color: var(--blue-deep); transform-origin: 0% 50%; animation: wk-cuidado-pincel 3.6s ease-in-out infinite; }
+@keyframes wk-cuidado-pincel {
+  0%, 100% { transform: translate(-6%, 0) rotate(-14deg); }
+  25% { transform: translate(-34%, 30%) rotate(8deg); }
+  50% { transform: translate(-10%, 60%) rotate(-6deg); }
+  75% { transform: translate(-30%, 34%) rotate(10deg); }
+}
+.wk-cuidado__polvo { position: absolute; left: calc(30% + var(--k) * 6%); top: calc(28% + var(--k) * 5%); width: 5px; height: 5px; border-radius: 50%; background: var(--blue-light); opacity: 0; animation: wk-cuidado-polvo 3.6s calc(var(--k) * 0.55s) ease-out infinite; }
+@keyframes wk-cuidado-polvo {
+  0% { opacity: 0; transform: none; }
+  15% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(calc(var(--k) * 4px - 14px), 90px) scale(0.4); }
+}
+@media (max-width: 749px) {
+  .wk-historia__cuidados { grid-template-columns: minmax(0, 1fr); }
+  .wk-cuidado__arte { max-width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-cuidado__pincel, .wk-cuidado__polvo { animation: none; }
+}

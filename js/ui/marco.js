@@ -58,25 +58,28 @@ async function pintarMega() {
   if (!todo.length || !caja.isConnected) return;
   const arbol = await categoriasCon(todo.filter((x) => x.tipo === 'criatura' || x.tipo === 'artefacto'));
   // Con categorías en el panel: una pestaña por categoría principal y sus subcategorías debajo (solo las que tienen piezas).
-  // Sin categorías: por tipo y especie, como antes.
+  // Una categoría sin subcategorías (por ejemplo OOAK) es un acceso directo. Sin categorías: por tipo y especie.
   const grupos = arbol.length ? arbol.map((c) => ({
     nombre: c.name, href: `/categoria/${encodeURIComponent(c.handle)}`, ver: `Ver todo en ${c.name}`,
-    especies: (c.hijas.length ? c.hijas : [c]).map((h) => ({ nombre: h.name, href: `/categoria/${encodeURIComponent(h.handle)}`, cuantas: h.cuantas, muestra: h.muestra })),
+    directo: !c.hijas.length,
+    especies: c.hijas.map((h) => ({ nombre: h.name, href: `/categoria/${encodeURIComponent(h.handle)}`, cuantas: h.cuantas, muestra: h.muestra })),
   })) : [['criatura', 'Criaturas'], ['artefacto', 'Artefactos']].map(([tipo, nombre]) => {
-    const piezas = todo.filter((x) => x.tipo === tipo);
+    const piezas = todo.filter((x) => x.tipo === tipo && !x.isUnique);
     const especies = [...new Set(piezas.map((x) => x.species).filter(Boolean))].map((e) => {
       const de = piezas.filter((x) => x.species === e);
       return { nombre: plural(e), href: `/tienda?especie=${encodeURIComponent(e)}`, cuantas: de.length, muestra: de.find((x) => x.image) ?? de[0] };
     }).sort((a, b) => b.cuantas - a.cuantas);
     return { nombre, href: `/tienda?tipo=${tipo}`, ver: tipo === 'criatura' ? 'Ver todas las criaturas' : 'Ver todos los artefactos', especies };
-  }).filter((g) => g.especies.length);
+  }).filter((g) => g.especies.length).concat(todo.some((x) => x.isUnique) ? [{ nombre: 'OOAK', href: '/tienda?tipo=ooak', directo: true, especies: [] }] : []);
+  const pestanas = grupos.filter((g) => !g.directo);
   const nueva = todo.filter((x) => x.available && x.image && (x.tipo === 'criatura' || x.tipo === 'artefacto')).sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0];
   caja.innerHTML = `
     <div class="wk-mega__tipos" role="tablist" aria-label="Tipo de pieza">
-      ${grupos.map((g, i) => `<button type="button" role="tab" data-mega="${i}" aria-selected="${i === 0}">${esc(g.nombre)}</button>`).join('')}
+      ${pestanas.map((g, i) => `<button type="button" role="tab" data-mega="${i}" aria-selected="${i === 0}">${esc(g.nombre)}</button>`).join('')}
+      ${grupos.filter((g) => g.directo).map((g) => `<a class="wk-mega__directo" href="${g.href}" data-link>${esc(g.nombre)} <span aria-hidden="true">→</span></a>`).join('')}
       <a class="wk-mega__todo" href="/tienda" data-link>Ver toda la tienda →</a>
     </div>
-    ${grupos.map((g, i) => `<div class="wk-mega__especies" role="tabpanel" data-panel="${i}"${i ? ' hidden' : ''}>
+    ${pestanas.map((g, i) => `<div class="wk-mega__especies" role="tabpanel" data-panel="${i}"${i ? ' hidden' : ''}>
       ${g.especies.map((e) => `<a href="${e.href}" data-link><span class="wk-mega__foto">${e.muestra ? arte(e.muestra, { ancho: 320, sizes: '44px' }) : ''}</span><span><b>${esc(e.nombre)}</b><small>${e.cuantas} pieza${e.cuantas === 1 ? '' : 's'}</small></span></a>`).join('')}
       <a class="wk-mega__ver" href="${g.href}" data-link>${esc(g.ver)} →</a>
     </div>`).join('')}
@@ -152,7 +155,7 @@ export function tarjetasContacto(c = estado.info.contact ?? {}, pais = 'Uruguay'
   const wa = whatsapp(c), red = redes(c, 'wk-contacto__redes');
   const tarjeta = (ic, titulo, cuerpo, href) => `<${href ? `a href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}` : 'div'} class="wk-contacto__tarjeta"><span class="wk-contacto__icono">${ic}</span><span><small>${titulo}</small>${cuerpo}</span></${href ? 'a' : 'div'}>`;
   return [
-    tarjeta(icono('i-pin'), 'El taller', `${esc(c.location || pais)}<br>Envíos a todo el país`),
+    tarjeta(icono('i-pin'), 'Ubicación', `${esc(c.location || pais)}<br>Envíos a todo el país`),
     c.email && tarjeta(icono('i-mail'), 'Email', esc(c.email), `mailto:${esc(c.email)}`),
     wa && tarjeta(icono('i-wa'), 'WhatsApp', esc(c.hours || c.phone || 'Escribinos'), wa),
     red && `<div class="wk-contacto__tarjeta"><span class="wk-contacto__icono">✦</span><span><small>Seguinos</small>${red}</span></div>`,

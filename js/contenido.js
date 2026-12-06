@@ -159,7 +159,7 @@ export const FICHA = {
   pagos: 'Pagá en cuotas',
   // La fila del certificado, debajo del bloque de compra (abre el detalle)
   certificado: 'Cada obra incluye certificado de autenticidad.',
-  taller: 'Hecha a mano en el taller',
+  taller: 'Creación original de Walkiver',
   cuidadosTitulo: 'Cómo cuidarla',
   cuidados: 'Mantenela alejada de la humedad y del sol directo. Para limpiarla, alcanza con un pincel suave y seco. No la mojes ni utilices productos de limpieza sobre ella.',
 };

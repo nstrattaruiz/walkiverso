@@ -111,7 +111,6 @@ export async function checkout() {
               ${acciones('pago')}
             </fieldset>
           </form>
-          <div id="pago-paso" class="wk-compra__pago"></div>
         </div>
 
         <details class="wk-resumen" id="resumen-caja">
@@ -179,7 +178,8 @@ export async function checkout() {
         alCrear: () => {
           creado = true;
           olvidarCatalogo();
-          $$('fieldset', form).forEach((f) => { f.disabled = true; });
+          const caja = $('#pago-paso'); // el formulario de Mercado Pago queda dentro del nuestro: ese no se desactiva
+          $$('input, select, textarea, button', form).filter((el) => !caja?.contains(el)).forEach((el) => { el.disabled = true; });
           $$('[data-escalon]').forEach((b) => { b.disabled = true; });
         },
         alAprobar: ({ token }) => ir(`/pedido?pedido=${encodeURIComponent(token)}`),
@@ -199,17 +199,28 @@ export async function checkout() {
     const envio = hayEntrega ? datos().envio : null;
     const sirven = pagos.filter((p) => !p.shippingMethodIds || (envio && p.shippingMethodIds.includes(envio)));
     const marcado = datos().pago;
-    const elegido = sirven.some((p) => p.method === marcado) ? marcado : sirven[0]?.method;
+    // Ninguno marcado de entrada (salvo que haya uno solo): el formulario de Mercado Pago se abre recién al elegirlo, debajo de su opción
+    const elegido = sirven.some((p) => p.method === marcado) ? marcado : sirven.length === 1 ? sirven[0].method : null;
+    pago?.destruir();
+    pago = null;
     $('#pagos').innerHTML = sirven.length
-      ? sirven.map((p) => radio('pago', p.method, p.label, DETALLE_PAGO[p.method] ?? (p.online ? 'Pagás online de forma segura.' : ''), p.method === elegido)).join('')
+      ? sirven.map((p) => `<div class="wk-pago">${radio('pago', p.method, p.label, DETALLE_PAGO[p.method] ?? (p.online ? 'Pagás online de forma segura.' : ''), p.method === elegido)}${enLaWeb(p.method) ? '<div id="pago-paso" class="wk-pago__mas"></div>' : ''}</div>`).join('')
       : `<p class="wk-nota">${hayEntrega ? 'Con esta forma de entrega no hay medios de pago disponibles. Volvé y elegí otra.' : 'No hay medios de pago disponibles para esta compra.'}</p>`;
   }
 
   async function cotizar() {
     const d = datos();
-    if (!d.pago) return false;
+    // Sin medio elegido todavía, se cotiza con el primero que sirve y se muestra el total sin su recargo o descuento
+    const envioElegido = hayEntrega ? d.envio : null;
+    const medio = d.pago || pagos.find((p) => !p.shippingMethodIds || (envioElegido && p.shippingMethodIds.includes(envioElegido)))?.method;
+    if (!medio) return false;
     try {
-      const t = await tienda.checkout.cotizar({ metodoPago: d.pago, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null, departamento: conDireccion() ? d.departamento || null : null });
+      const t = await tienda.checkout.cotizar({ metodoPago: medio, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null, departamento: conDireccion() ? d.departamento || null : null });
+      if (!d.pago && t.paymentAdjustCents) {
+        t.totalCents -= t.paymentAdjustCents;
+        if (t.amountDueCents != null) t.amountDueCents -= t.paymentAdjustCents;
+        t.paymentAdjustCents = 0;
+      }
       $('#totales').innerHTML = `
         <div><dt>Subtotal</dt><dd>${dinero(t.subtotalCents, t.currency)}</dd></div>
         ${(t.promotions ?? []).map((p) => `<div><dt>${esc(p.name)}</dt><dd>− ${dinero(p.cents, t.currency)}</dd></div>`).join('')}
@@ -237,7 +248,7 @@ export async function checkout() {
     aviso.textContent = '';
     if (paso === 'entrega') ['direccion', 'ciudad'].forEach((c) => { form[c].required = conDireccion(); });
     const falta = $$('input, select, textarea', caja).find((i) => !i.checkValidity());
-    if (falta) { falta.focus(); falta.reportValidity?.(); aviso.textContent = 'Revisá los datos marcados.'; return false; }
+    if (falta) { falta.focus(); falta.reportValidity?.(); aviso.textContent = falta.name === 'pago' ? 'Elegí cómo vas a pagar.' : 'Revisá los datos marcados.'; return false; }
     if (paso === 'datos' && hayFisicas && plano(form.pais.value) !== plano(PAIS_ENVIOS)) {
       aviso.textContent = `Por ahora las piezas físicas solo se envían dentro de ${PAIS_ENVIOS}. Los cursos y e-books sí se pueden comprar desde cualquier país.`;
       form.pais.focus();
@@ -292,7 +303,8 @@ export async function checkout() {
   });
   // Enter en un campo avanza al paso siguiente en vez de confirmar antes de tiempo
   form.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || actual === 'pago') return;
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (actual === 'pago') { if (e.target.closest('#pago-paso')) e.preventDefault(); return; } // Enter en la tarjeta no confirma el pedido
     e.preventDefault();
     irA(pasos[pasos.indexOf(actual) + 1]);
   });
@@ -314,6 +326,7 @@ export async function checkout() {
   }
 
   form.addEventListener('submit', async (e) => {
+    if (e.target !== form) return; // el formulario de Mercado Pago maneja lo suyo
     e.preventDefault();
     if (actual !== 'pago') { irA('pago'); return; }
     if (pago || creado) return; // con el formulario de Mercado Pago a la vista, el pedido se crea al apretar "Pagar"

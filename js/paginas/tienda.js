@@ -11,11 +11,17 @@ import { SECCIONES } from '../contenido.js';
 
 const ORDENES = { '': 'Disponibles primero', nuevas: 'Más nuevas', 'precio-asc': 'Precio: menor a mayor', 'precio-desc': 'Precio: mayor a menor', nombre: 'Nombre' };
 const plural = (t) => (/[sz]$/i.test(t) ? t : `${t}s`);
+// Tipo: las piezas únicas (OOAK) van aparte y no se mezclan con las criaturas y artefactos de la producción de Walkiverso
+const TIPO = {
+  criatura: (x) => x.tipo === 'criatura' && !x.isUnique,
+  artefacto: (x) => x.tipo === 'artefacto' && !x.isUnique,
+  ooak: (x) => x.isUnique,
+};
 
 function leer() {
   const q = new URLSearchParams(location.search);
   return {
-    tipo: ['criatura', 'artefacto'].includes(q.get('tipo')) ? q.get('tipo') : '',
+    tipo: ['criatura', 'artefacto', 'ooak'].includes(q.get('tipo')) ? q.get('tipo') : '',
     especie: (q.get('especie') ?? '').split(',').filter(Boolean),
     disp: q.get('disp') === '1',
     max: Number(q.get('max')) || 0,
@@ -39,8 +45,8 @@ function filtrar(lista, f, categoria) {
   let r = lista;
   if (categoria) r = r.filter((x) => x.categories.map(plano).includes(plano(categoria)));
   if (f.q) r = buscar(r, f.q);
-  if (f.tipo) r = r.filter((x) => x.tipo === f.tipo);
-  if (f.especie.length) r = r.filter((x) => f.especie.includes(x.species));
+  if (f.tipo) r = r.filter(TIPO[f.tipo]);
+  if (f.especie.length) r = r.filter((x) => !x.isUnique && f.especie.includes(x.species));
   if (f.disp) r = r.filter((x) => x.available);
   if (f.max) r = r.filter((x) => x.price != null && x.price <= f.max);
   const orden = {
@@ -58,8 +64,10 @@ export async function catalogoPagina(categoria = '') {
   const arbol = await categoriasCon(todas);
   titular((categoria && await nombreDeCategoria(categoria)) || 'Tienda');
   const f = leer();
-  const especies = [...new Set(todas.filter((x) => x.tipo === 'criatura').map((x) => x.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  const clases = [...new Set(todas.filter((x) => x.tipo === 'artefacto').map((x) => x.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  // Especies de criaturas y tipos de artefactos: solo de la producción de Walkiverso (las OOAK no entran)
+  const deGrupo = (fn) => [...new Set(todas.filter(fn).map((x) => x.species).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const especies = deGrupo(TIPO.criatura);
+  const clases = deGrupo(TIPO.artefacto);
   const precios = todas.map((x) => x.price ?? 0);
   const tope = Math.max(0, ...precios);
   const piso = Math.min(...precios, tope);
@@ -86,11 +94,15 @@ export async function catalogoPagina(categoria = '') {
           <form class="wk-filtros__form" id="f-filtros">
             <fieldset><legend>Tipo</legend>
               ${radio('', 'Todo', todas.length)}
-              ${radio('criatura', 'Criaturas', cuantas((x) => x.tipo === 'criatura'))}
-              ${radio('artefacto', 'Artefactos', cuantas((x) => x.tipo === 'artefacto'))}
+              ${radio('criatura', 'Criaturas', cuantas(TIPO.criatura))}
+              ${radio('artefacto', 'Artefactos', cuantas(TIPO.artefacto))}
+              ${cuantas(TIPO.ooak) ? radio('ooak', 'OOAK', cuantas(TIPO.ooak)) : ''}
             </fieldset>
-            ${especies.length || clases.length ? `<fieldset><legend>Especie</legend>
-              ${[...especies, ...clases].map((e) => casilla('especie', e, e, cuantas((x) => x.species === e))).join('')}
+            ${especies.length ? `<fieldset><legend>Especies de criaturas</legend>
+              ${especies.map((e) => casilla('especie', e, plural(e), cuantas((x) => TIPO.criatura(x) && x.species === e))).join('')}
+            </fieldset>` : ''}
+            ${clases.length ? `<fieldset><legend>Tipos de artefactos</legend>
+              ${clases.map((e) => casilla('especie', e, plural(e), cuantas((x) => TIPO.artefacto(x) && x.species === e))).join('')}
             </fieldset>` : ''}
             <fieldset><legend>Disponibilidad</legend>
               ${casilla('disp', '1', 'Solo disponibles', cuantas((x) => x.available))}
@@ -126,7 +138,7 @@ export async function catalogoPagina(categoria = '') {
       : [
         { texto: 'Criaturas', href: ruta({ tipo: 'criatura' }), activa: () => f.tipo === 'criatura' && !f.especie.length },
         { texto: 'Artefactos', href: ruta({ tipo: 'artefacto' }), activa: () => f.tipo === 'artefacto' },
-        ...especies.map((e) => ({ texto: plural(e), href: ruta({ especie: e }), activa: () => f.especie.length === 1 && f.especie[0] === e })),
+        ...(todas.some(TIPO.ooak) ? [{ texto: 'OOAK', href: ruta({ tipo: 'ooak' }), activa: () => f.tipo === 'ooak' }] : []),
       ]),
   ];
 
@@ -145,6 +157,7 @@ export async function catalogoPagina(categoria = '') {
     $('#ver-resultados').textContent = `Ver ${n} pieza${n === 1 ? '' : 's'}`;
     const activos = [
       f.q && ['q', `“${f.q}”`],
+      f.tipo === 'ooak' && ['tipo', 'OOAK'],
       ...f.especie.map((e) => ['especie', e]),
       f.disp && ['disp', 'Solo disponibles'],
       f.max && f.max < tope && ['max', `Hasta ${sdk.formatear(f.max, moneda)}`],

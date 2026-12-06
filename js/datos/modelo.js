@@ -26,13 +26,23 @@ function tipoDe(p) {
   return 'criatura';
 }
 
-/** @returns la pieza lista para mostrar. `p` es el producto tal como lo entrega la plataforma. */
-export function pieza(p) {
+/** "Técnica mixta", "mixta", "MIXTA" → "Mixta" (el campo ya se llama Técnica: no se repite). */
+const tecnicaDe = (t) => { const v = t.replace(/^t[eé]cnica\s*:?\s*/i, '').trim(); return v ? v[0].toUpperCase() + v.slice(1).toLowerCase() : ''; };
+/** Mandrágoras → Mandrágora · Trolls → Troll · Bitácoras → Bitácora (para nombrar una pieza por su subcategoría) */
+const singular = (n) => n.replace(/s$/i, '');
+
+/**
+ * @returns la pieza lista para mostrar. `p` es el producto tal como lo entrega la plataforma.
+ * `cats`: las categorías del panel; si el producto no tiene la característica Especie/Clase, se toma de su subcategoría.
+ */
+export function pieza(p, cats = []) {
   const tipo = tipoDe(p);
   const esObra = tipo === 'criatura' || tipo === 'artefacto';
   // Pieza única (OOAK): la marca del panel. Una criatura o artefacto sin esa marca es pieza Walkiverso.
   const isUnique = esObra && conMarca(p, MARCAS.unica);
   const isWalkiverso = esObra && !isUnique;
+  const sub = cats.find((c) => c.parent && (p.categories ?? []).some((h) => plano(h) === plano(c.handle)) && !MARCAS.unica.nombres.some((n) => guiones(c.handle) === n || guiones(c.handle).endsWith(`-${n}`)));
+  const species = attr(p, CAMPOS.especie) || attr(p, CAMPOS.clase) || (sub ? singular(sub.name) : '');
   const variante = p.variants?.find((v) => v.available) ?? p.variants?.[0] ?? null;
   const stock = variante?.stock ?? null;
   return {
@@ -41,10 +51,13 @@ export function pieza(p) {
     name: p.title,
     tipo,                                   // criatura · artefacto · ebook · curso
     type: TIPOS[tipo],
-    species: attr(p, CAMPOS.especie) || attr(p, CAMPOS.clase),   // especie de la criatura o clase del artefacto (agrupa y filtra)
+    species,                                // especie de la criatura o clase del artefacto (agrupa y filtra)
     // Cómo se nombra en la tarjeta: la variedad si la tiene ("Duende del Dinero"); si no, la especie
-    especieTexto: attr(p, CAMPOS.variedad) || attr(p, CAMPOS.especie) || attr(p, CAMPOS.clase),
-    technique: attr(p, CAMPOS.tecnica) || (esObra ? (isUnique ? 'Técnica tradicional' : 'Técnica mixta') : ''),
+    especieTexto: attr(p, CAMPOS.variedad) || species,
+    // Categoría comercial, debajo del nombre: OOAK para las piezas únicas (aunque sean duendes o pixies); si no, la especie
+    categoria: isUnique ? 'OOAK' : species || (esObra ? TIPOS[tipo] : ''),
+    // Solo el valor: "Mixta" o "Tradicional". Sin cargar, las OOAK son tradicionales y el resto mixtas
+    technique: tecnicaDe(attr(p, CAMPOS.tecnica)) || (esObra ? (isUnique ? 'Tradicional' : 'Mixta') : ''),
     isUnique,
     isWalkiverso,
     available: !!p.available,
@@ -90,12 +103,14 @@ let cache = null;
 export function catalogo() {
   cache ??= (async () => {
     const todo = [];
+    const cats = tienda.categorias().catch(() => []);
     for (let pagina = 1; pagina <= 10; pagina++) {
       const r = await tienda.productos.listar({ pagina, porPagina: 100 });
       todo.push(...r.items);
       if (pagina >= (r.pages ?? 1) || !r.items.length) break;
     }
-    return todo.map(pieza);
+    const lista = await cats;
+    return todo.map((p) => pieza(p, lista));
   })().catch((e) => { cache = null; throw e; });
   return cache;
 }
@@ -113,7 +128,7 @@ export function buscar(lista, texto) {
   const palabras = plano(texto).split(/\s+/).filter(Boolean);
   if (!palabras.length) return [];
   return lista.filter((x) => {
-    const donde = plano([x.name, x.species, x.especieTexto, x.type, x.technique, x.isUnique ? 'pieza unica ooak' : '', x.isWalkiverso ? 'pieza walkiverso' : '', ...x.categories].join(' '));
+    const donde = plano([x.name, x.species, x.especieTexto, x.type, x.technique ? `tecnica ${x.technique}` : '', x.isUnique ? 'pieza unica ooak' : '', x.isWalkiverso ? 'pieza walkiverso' : '', ...x.categories].join(' '));
     // "criaturas", "trolls", "mandrágoras": el plural también encuentra
     return palabras.every((w) => donde.includes(w) || (w.length > 3 && donde.includes(w.replace(/e?s$/, ''))));
   });

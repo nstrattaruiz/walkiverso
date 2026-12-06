@@ -7,7 +7,8 @@ import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// clave · etiqueta · tipo · selector (· n: cuál de los que coinciden · todos: se aplica a todos los que coinciden)
+// clave · etiqueta · tipo · selector (· n: cuál de los que coinciden · todos: se aplica a todos los que coinciden
+// · attr: el valor va en ese atributo y no en el texto, p. ej. el video de YouTube de cada tarjeta)
 const P = 'WKV.';
 const DEF = [
   ['Walkiver · Barra y menú', null, [
@@ -58,7 +59,8 @@ const DEF = [
     ['express.titulo', 'Título', 'titulo', '#mitologia-express .wkv-title'],
     ['express.texto', 'Texto', 'texto-largo', '#mitologia-express .wkv-lead p'],
     ['express.enlace', 'Enlace a los shorts', 'texto', '#mitologia-express .wkv-reels__aside .wkv-link'],
-    ...[1, 2, 3, 4, 5, 6].flatMap((i) => [
+    ...[1, 2, 3, 4, 5, 6, 7].flatMap((i) => [
+      [`express.v${i}_video`, `Video ${i}: link de YouTube (un guion para no mostrarlo)`, 'texto', '#mitologia-express [data-video-id]', { n: i - 1, sub: `Video ${i}`, attr: 'data-video-id' }],
       [`express.v${i}_etiqueta`, `Video ${i}: etiqueta`, 'texto', '#mitologia-express .wkv-reel__tag', { n: i - 1, sub: `Video ${i}` }],
       [`express.v${i}_titulo`, `Video ${i}: título`, 'texto', '#mitologia-express .wkv-reel__title', { n: i - 1, sub: `Video ${i}` }],
     ]),
@@ -69,7 +71,7 @@ const DEF = [
     ['verso.texto', 'Texto', 'texto-largo', '#walkiverso .wkv-lead p'],
     ['verso.boton', 'Botón', 'texto', '#walkiverso .wkv-verse__actions .wkv-btn'],
     ['verso.enlace', 'Enlace', 'texto', '#walkiverso .wkv-verse__actions .wkv-link'],
-    ...[1, 2, 3].flatMap((i) => [
+    ...[1, 2].flatMap((i) => [
       [`verso.c${i}_imagen`, `Tarjeta ${i}: imagen`, 'ruta', '#walkiverso .wkv-panel__media img', { n: i - 1, sub: `Tarjeta ${i}` }],
       [`verso.c${i}_titulo`, `Tarjeta ${i}: título`, 'texto', '#walkiverso .wkv-panel__title', { n: i - 1, sub: `Tarjeta ${i}` }],
       [`verso.c${i}_texto`, `Tarjeta ${i}: texto`, 'texto', '#walkiverso .wkv-panel__text', { n: i - 1, sub: `Tarjeta ${i}` }],
@@ -97,17 +99,19 @@ const DEF = [
   ]],
 ];
 
-// Lectura dentro de la página: el valor actual de cada campo, convertido a texto con marcas (*cursiva*, **negrita**)
-const LEER = `(() => {
+// Lectura dentro de la página: el valor original de cada campo (del HTML tal como está en el archivo, antes de que los
+// scripts lo cambien; p. ej. plataforma.js saca el botón de Walkurio mientras no está publicado), convertido a texto con marcas (*cursiva*, **negrita**)
+const LEER = `(async () => {
+  const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
   const marcas = (el) => { const c = el.cloneNode(true); c.querySelectorAll('svg, .wkv-hero__chip-dot, .wkv-menu__num').forEach((x) => x.remove());
     let h = c.innerHTML.replace(/<(em|i)>|<\\/(em|i)>/g, '*').replace(/<(strong|b)>|<\\/(strong|b)>/g, '**').replace(/<\\/p>\\s*<p[^>]*>/g, '\\n\\n').replace(/<[^>]+>/g, '');
     const t = document.createElement('textarea'); t.innerHTML = h; return t.value.replace(/[ \\t]+/g, ' ').replace(/ *\\n */g, '\\n').trim(); };
   return (window.__DEF).map(([grupo, , campos]) => ({ nombre: grupo, campos: campos.map(([clave, etiqueta, tipo, sel, o = {}]) => {
-    const els = [...document.querySelectorAll(sel)];
+    const els = [...doc.querySelectorAll(sel)];
     const el = els[o.n ?? 0];
     if (!el) return o.opcional ? null : { error: clave + ': no encontré ' + sel };
-    const valor = tipo === 'ruta' ? el.getAttribute('src') : marcas(el);
-    return { clave: '${P}' + clave, etiqueta, tipo, sel, n: o.n ?? 0, todos: !!o.todos, sub: o.sub ?? null, cuantos: els.length, valor };
+    const valor = o.attr ? el.getAttribute(o.attr) : tipo === 'ruta' ? el.getAttribute('src') : marcas(el);
+    return { clave: '${P}' + clave, etiqueta, tipo, sel, n: o.n ?? 0, todos: !!o.todos, sub: o.sub ?? null, ...(o.attr ? { attr: o.attr } : {}), cuantos: els.length, valor };
   }).filter(Boolean) }));
 })()`;
 
@@ -125,7 +129,7 @@ const cdp = (method, params = {}) => new Promise((r) => { espera.set(++id, r); w
 await cdp('Page.enable');
 await cdp('Page.navigate', { url: 'http://localhost:4173/walkiver/' });
 await dormir(3500);
-const r = await cdp('Runtime.evaluate', { expression: `window.__DEF = ${JSON.stringify(DEF)}; ${LEER}`, returnByValue: true });
+const r = await cdp('Runtime.evaluate', { expression: `window.__DEF = ${JSON.stringify(DEF)}; ${LEER}`, returnByValue: true, awaitPromise: true });
 ws.close(); chrome.kill();
 const grupos = r.result.value;
 const errores = grupos.flatMap((g) => g.campos.filter((c) => c.error).map((c) => c.error));

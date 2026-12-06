@@ -41,8 +41,10 @@ export function secciones(todo) {
   return {
     criaturas, artefactos, duendes,
     // CRIATURAS y ARTEFACTOS · disponibles primero y, entre ellas, las últimas en llegar
-    filaCriaturas: criaturas.slice(0, POR_FILA),
-    filaArtefactos: artefactos.slice(0, POR_FILA),
+    // Sin las piezas únicas (OOAK): son de otra etapa y no se mezclan con la producción de Walkiverso.
+    // Si todavía no hay piezas Walkiverso de ese tipo, se muestran las que haya para que la sección no quede vacía.
+    filaCriaturas: (criaturas.some((x) => !x.isUnique) ? criaturas.filter((x) => !x.isUnique) : criaturas).slice(0, POR_FILA),
+    filaArtefactos: (artefactos.some((x) => !x.isUnique) ? artefactos.filter((x) => !x.isUnique) : artefactos).slice(0, POR_FILA),
     destacadas, buscadas, sonUltimas,
   };
 }

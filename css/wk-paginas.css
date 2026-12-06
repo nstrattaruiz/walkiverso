@@ -48,7 +48,13 @@
 .wk-radio > span { flex: 1; display: grid; }
 .wk-radio small { color: var(--fg-2); font-size: 0.86rem; }
 .wk-radio > b { font-weight: 600; white-space: nowrap; }
-.wk-compra__pago:not(:empty) { margin-top: 20px; }
+/* Medio de pago con su formulario (Mercado Pago con tarjeta en la web): se abre debajo de la opción al elegirla */
+.wk-pago { display: grid; border-radius: 16px; }
+.wk-pago__mas:empty { display: none; }
+.wk-pago__mas { padding: 18px; border: 1px solid var(--blue-deep); border-top: 0; border-radius: 0 0 16px 16px; background: var(--sup); animation: wk-pago-abre 0.45s var(--wk-ease); }
+.wk-pago:has(.wk-pago__mas:not(:empty)) .wk-radio { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+@keyframes wk-pago-abre { from { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .wk-pago__mas { animation: none; } }
 .wk-compra__acciones { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
 .wk-compra [data-error]:empty { display: none; }
 .wk-repaso { display: grid; border: 1px solid var(--linea); border-radius: 16px; background: var(--sup); }
