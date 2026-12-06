@@ -146,9 +146,40 @@ const vitrina = ({ id, tema, piezas, clase = '', enlace, raiz, ...cab }) => (pie
     </div>
   </section>` : '');
 
-// ---------------------------------------------------------------- así nacen las criaturas + la mano del logo
-// (06/12/2026, documento de Nico: en lugar del orbe, la mano del logo se va abriendo con cada paso y en el último abre
-// el ojo y parpadea. Está hecha con la silueta img/mano.png recortada en palma y cuatro dedos.)
+// ---------------------------------------------------------------- así nacen las criaturas + el monstruo que se llena
+// (Nico, 06/12/2026: la mano del logo no quedó bien; "un monstruo que se vaya llenando de líquido hasta que abra los ojos
+// en el último paso". Silueta propia en SVG: cuernos, orejas en punta y hombros. El líquido sube con cada paso (--luz) y
+// en el último abre los ojos y parpadea cada tanto.)
+const SILUETA = 'M14 238L18 220L8 214L26 206L18 196L36 192L32 182L50 182C60 180 68 174 72 164C62 156 54 142 52 124L16 110L50 104C48 84 56 62 72 50C82 42 92 38 100 38C108 38 118 42 128 50C144 62 152 84 150 104L184 110L148 124C146 142 138 156 128 164C132 174 140 180 150 182L168 182L164 192L182 196L174 206L192 214L182 220L186 238Z';
+// Astas como raíces (quedan oscuras: el líquido llena solo el cuerpo)
+const ASTAS = 'M78 52C68 36 62 22 50 6M64 30C54 28 44 30 32 22M57 17C60 10 64 5 70 -2M122 52C132 36 138 22 150 6M136 30C146 28 156 30 168 22M143 17C140 10 136 5 130 -2';
+const OLA = 'M-200 8Q-175 0 -150 8T-100 8T-50 8T0 8T50 8T100 8T150 8T200 8T250 8T300 8T350 8T400 8V260H-200Z';
+const monstruo = () => `<svg class="wk-monstruo" viewBox="0 0 200 240" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="monstruo-forma"><path d="${SILUETA}"/></clipPath>
+    <linearGradient id="monstruo-liquido" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".35" stop-color="#8FC5FF"/><stop offset="1" stop-color="#1C5AA6"/></linearGradient>
+  </defs>
+  <path class="wk-monstruo__astas" d="${ASTAS}"/>
+  <path class="wk-monstruo__cuerpo" d="${SILUETA}"/>
+  <g clip-path="url(#monstruo-forma)">
+    <g class="wk-monstruo__nivel">
+      <path class="wk-monstruo__ola wk-monstruo__ola--atras" d="${OLA}"/>
+      <path class="wk-monstruo__ola" d="${OLA}" fill="url(#monstruo-liquido)"/>
+    </g>
+    ${[0, 1, 2, 3, 4].map((k) => `<circle class="wk-monstruo__burbuja" style="--k:${k}" cx="${70 + k * 15}" cy="232" r="${1.6 + (k % 3)}"/>`).join('')}
+  </g>
+  <path class="wk-monstruo__borde" d="${SILUETA}"/>
+  <path class="wk-monstruo__rasgos" d="M62 92L94 102M138 92L106 102M60 126Q68 136 70 150M140 126Q132 136 130 150"/>
+  <path class="wk-monstruo__boca" d="M70 136Q100 152 130 136"/>
+  <path class="wk-monstruo__colmillo" d="M79 140L83 152L87 143ZM113 143L117 152L121 140Z"/>
+  <g class="wk-monstruo__ojos">
+    <path class="wk-monstruo__cerrado" d="M70 106Q82 111 94 108M130 106Q118 111 106 108"/>
+    <g class="wk-monstruo__abierto">
+      <path d="M68 104Q82 97 95 108Q82 111 68 104ZM132 104Q118 97 105 108Q118 111 132 104Z"/>
+      <ellipse class="wk-monstruo__pupila" cx="83" cy="105" rx="1.2" ry="3.6"/><ellipse class="wk-monstruo__pupila" cx="117" cy="105" rx="1.2" ry="3.6"/>
+    </g>
+  </g>
+</svg>`;
 const proceso = () => `
   <section class="wk-seccion wk-papel wk-proceso wk-con-raices" id="proceso">
     ${raices()}
@@ -156,12 +187,7 @@ const proceso = () => `
       ${cabecera({ sobre: T.PROCESO.sobre, titulo: esc(T.PROCESO.titulo), texto: T.PROCESO.texto })}
       <div class="wk-proceso__cuerpo">
         <div class="wk-orbe" data-ver style="--luz:0">
-          <div class="wk-manoabre" aria-hidden="true">
-            <span class="wk-manoabre__halo"></span>
-            <span class="wk-manoabre__parte wk-manoabre__parte--palma"></span>
-            ${[1, 2, 3, 4].map((k) => `<span class="wk-manoabre__parte wk-manoabre__parte--d${k}"></span>`).join('')}
-            <span class="wk-manoabre__parpado"></span>
-          </div>
+          <div class="wk-monstruo__caja"><span class="wk-monstruo__halo" aria-hidden="true"></span>${monstruo()}</div>
           <p class="wk-orbe__texto" id="orbe-texto" aria-live="polite">${esc(T.PROCESO.orbe)}</p>
           <p class="wk-orbe__cuenta"><b id="orbe-n">0</b> de ${T.PROCESO.pasos.length}</p>
         </div>
@@ -171,6 +197,11 @@ const proceso = () => `
               <span>${String(i + 1).padStart(2, '0')}</span>${esc(p.nombre)}</button></li>`).join('')}
           </ol>
           <div class="wk-pasos__panel" id="paso-panel" role="tabpanel" aria-labelledby="paso-0"></div>
+          <div class="wk-pasos__mover">
+            <button type="button" class="wk-pasos__flecha" data-mover="-1" aria-label="Paso anterior">←</button>
+            <span class="wk-pasos__puntos" aria-hidden="true">${T.PROCESO.pasos.map(() => '<i></i>').join('')}</span>
+            <button type="button" class="wk-pasos__flecha wk-pasos__flecha--sig" data-mover="1">Siguiente paso →</button>
+          </div>
         </div>
       </div>
     </div>
@@ -183,6 +214,7 @@ function activarProceso() {
   const botones = $$('[data-paso]');
   if (!orbe) return;
   const vistos = new Set();
+  let actual = 0;
   const ver = (i, { foco = false } = {}) => {
     const p = pasos[i];
     vistos.add(i);
@@ -201,9 +233,11 @@ function activarProceso() {
     // El orbe sigue al paso en el que estás (no a los ya vistos): en el último, la criatura abre los ojos; si volvés
     // atrás, los cierra y vuelve el texto del principio
     orbe.style.setProperty('--luz', ((i + 1) / pasos.length).toFixed(3));
-    // Cada dedo se despliega en su tramo: los cuatro quedan abiertos en el anteúltimo paso y en el último se abre el ojo
-    const abiertos = pasos.length > 2 ? (i / (pasos.length - 2)) * 4 : 4;
-    [1, 2, 3, 4].forEach((k) => orbe.style.setProperty(`--d${k}`, Math.min(1, Math.max(0, abiertos - (k - 1))).toFixed(3)));
+    actual = i;
+    $$('.wk-pasos__puntos i').forEach((punto, k) => punto.classList.toggle('is-hecho', k <= i));
+    const [antes, despues] = $$('[data-mover]');
+    antes.disabled = i === 0;
+    despues.disabled = i === pasos.length - 1;
     $('#orbe-n').textContent = i + 1;
     const despierta = i === pasos.length - 1;
     if (despierta !== orbe.classList.contains('is-despierta')) {
@@ -211,6 +245,8 @@ function activarProceso() {
       $('#orbe-texto').textContent = despierta ? T.PROCESO.despierta : T.PROCESO.orbe;
     }
   };
+  // En el celular se avanza con botones, de a un paso
+  $$('[data-mover]').forEach((b) => b.addEventListener('click', () => ver(Math.min(pasos.length - 1, Math.max(0, actual + Number(b.dataset.mover))))));
   botones.forEach((b, i) => {
     b.addEventListener('click', () => ver(i));
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') ver(i); });

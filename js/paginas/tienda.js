@@ -83,7 +83,9 @@ export async function catalogoPagina(categoria = '') {
       <div class="wk-cont">
         <span class="wk-sobre">${esc(SECCIONES.tienda.sobre)}</span>
         <h1 class="wk-titulo wk-titulo--m">${esc(SECCIONES.tienda.titulo)}</h1>
-        <nav class="wk-chips wk-chips--fila" aria-label="Categorías" id="categorias"></nav>
+        <!-- 06/12/2026: Nico pidió sacar la fila de categorías (entreveraba con los filtros). Queda oculta: las categorías
+             se eligen en los filtros, en el menú y en /categoria/… -->
+        <nav class="wk-chips wk-chips--fila" aria-label="Categorías" id="categorias" hidden></nav>
       </div>
     </section>
     <section class="wk-blanco wk-tienda wk-con-raices">

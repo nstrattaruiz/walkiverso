@@ -35,15 +35,20 @@ export function pintarMenus() {
   const acceso = $('#cuenta-enlace');
   acceso.hidden = !cuenta;
   if (cuenta) acceso.innerHTML = `${icono('i-user')}<span>${esc(cuenta.label)}</span>`;
-  // Menú grande (☰): las ramificaciones van plegadas debajo de su enlace y se abren con la flecha
+  // Menú grande (☰): las ramificaciones van plegadas debajo de su enlace y se abren con la flecha. Se ven todos los
+  // niveles que tenga el menú del panel (los de segundo nivel, con sangría). Si la Tienda no tiene ramificaciones en el
+  // menú, se llenan con las categorías del panel y sus subcategorías (pintarMega), como en el menú de la compu.
   $('#panel-nav').innerHTML = main.map((l, i) => {
     const hijos = l.children?.filter(publicado) ?? [];
     const principal = `${enlace(l, ` style="--i:${i}"`)}<small>${String(i + 1).padStart(2, '0')}</small>${esc(l.label)}</a>`;
-    if (!hijos.length) return principal;
-    return `<div class="wk-panel-item" style="--i:${i}">${principal}
+    const tienda = hrefDe(l) === '/tienda' && !hijos.length;
+    if (!hijos.length && !tienda) return principal;
+    return `<div class="wk-panel-item" style="--i:${i}"${tienda ? ' data-panel-tienda' : ''}>${principal}
       <button type="button" class="wk-panel-abrir" aria-expanded="false" aria-controls="panel-sub-${i}" aria-label="Ver lo que hay en ${esc(l.label)}">${CHEVRON}</button>
-      <div class="ns-panel__sub" id="panel-sub-${i}" inert><div>${hijos.map((c) => `${enlace(c)}${esc(c.label)}</a>`).join('')}</div></div></div>`;
+      <div class="ns-panel__sub" id="panel-sub-${i}" inert><div>${hijos.map((c) => `${enlace(c)}${esc(c.label)}</a>${(c.children?.filter(publicado) ?? []).map((n) => `${enlace(n, ' class="is-nieto"')}${esc(n.label)}</a>`).join('')}`).join('')}</div></div></div>`;
   }).join('');
+  // Hasta que lleguen las categorías, la Tienda se ve como un enlace común
+  $$('[data-panel-tienda] .wk-panel-abrir').forEach((b) => { b.hidden = true; });
   marcarActivo();
   pintarMega();
 }
@@ -72,6 +77,12 @@ async function pintarMega() {
     return { nombre, href: `/tienda?tipo=${tipo}`, ver: tipo === 'criatura' ? 'Ver todas las criaturas' : 'Ver todos los artefactos', especies };
   }).filter((g) => g.especies.length).concat(todo.some((x) => x.isUnique) ? [{ nombre: 'OOAK', href: '/tienda?tipo=ooak', directo: true, especies: [] }] : []);
   const pestanas = grupos.filter((g) => !g.directo);
+  // Menú del celular: la Tienda despliega las mismas categorías y subcategorías
+  document.querySelectorAll('[data-panel-tienda]').forEach((it) => {
+    it.querySelector('.ns-panel__sub > div').innerHTML = grupos.map((g) => `<a href="${g.href}" data-link>${esc(g.nombre)}</a>${g.especies.map((e) => `<a class="is-nieto" href="${e.href}" data-link>${esc(e.nombre)}</a>`).join('')}`).join('')
+      + '<a href="/tienda" data-link>Ver toda la tienda →</a>';
+    it.querySelector('.wk-panel-abrir').hidden = false;
+  });
   const nueva = todo.filter((x) => x.available && x.image && (x.tipo === 'criatura' || x.tipo === 'artefacto')).sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0];
   caja.innerHTML = `
     <div class="wk-mega__tipos" role="tablist" aria-label="Tipo de pieza">

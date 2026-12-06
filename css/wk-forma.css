@@ -999,6 +999,8 @@ html.wk-sin-carga .wk-carga { display: none; }
   transform: none;
 }
 .ns-panel__nav .ns-panel__sub a:hover { color: var(--white); padding-left: 44px; }
+.ns-panel__nav .ns-panel__sub a.is-nieto { padding-block: 7px; padding-left: 60px; font-size: 0.95rem; color: rgb(255 255 255 / 0.62); }
+.ns-panel__nav .ns-panel__sub a.is-nieto:hover { padding-left: 66px; color: var(--white); }
 @media (min-width: 1100px) {
   .wk-panel-abrir, .ns-panel__sub { display: none; }
 }
@@ -1368,32 +1370,57 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
 .wk-card img, .wk-card a, .wk-elegido img, .wk-ficha__galeria img, .wk-puerta img, .wk-panel-nuevas img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
 .wk-card__marco, .wk-ficha__principal { -webkit-user-select: none; user-select: none; }
 
-/* "Así nacen las criaturas": la mano del logo se abre con cada paso (06/12/2026, en lugar del orbe).
-   La silueta (img/mano.png) va en cinco capas recortadas: palma con pulgar y cuatro dedos que giran desde su base.
-   --d1…--d4 (0 cerrado, 1 abierto) los pone inicio.js; en el último paso (.is-despierta) se abre el ojo y parpadea. */
-.wk-manoabre { position: relative; width: clamp(190px, 22vw, 290px); aspect-ratio: 1; }
-.wk-manoabre__halo { position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(circle, rgb(143 197 255 / calc(0.12 + var(--luz) * 0.4)), transparent 62%); transition: background 1.2s ease; }
-.wk-manoabre__parte { position: absolute; inset: 0; background: linear-gradient(200deg, var(--blue-mid), var(--blue-dark) 70%); -webkit-mask: url('../img/mano.png') center / contain no-repeat; mask: url('../img/mano.png') center / contain no-repeat; filter: drop-shadow(0 0 calc(2px + var(--luz) * 16px) rgb(76 142 217 / calc(0.2 + var(--luz) * 0.5))); transition: transform 1.1s var(--wk-ease), opacity 1.1s ease; }
-.wk-manoabre__parte--palma { clip-path: polygon(0 0, 38.9% 0, 39.3% 43.2%, 53.2% 37.9%, 60.7% 54.5%, 59.8% 67.9%, 61.6% 75%, 67% 100%, 0 100%); }
-.wk-manoabre__parte--d1 { --a: var(--d1, 0); --giro: 78deg; transform-origin: 47.3% 41.1%; clip-path: polygon(38.9% 0, 79.6% 0, 55.5% 41%, 40% 47.5%); }
-.wk-manoabre__parte--d2 { --a: var(--d2, 0); --giro: 58deg; transform-origin: 57.1% 47.3%; clip-path: polygon(53.2% 37.9%, 79.6% 0, 100% 0, 100% 30.4%, 60.7% 54.5%, 57% 56%, 50.5% 41%); }
-.wk-manoabre__parte--d3 { --a: var(--d3, 0); --giro: 40deg; transform-origin: 60.7% 65.2%; clip-path: polygon(60.7% 54.5%, 100% 30.4%, 100% 55.4%, 61.6% 75%, 57.5% 74%, 56.5% 56%); }
-.wk-manoabre__parte--d4 { --a: var(--d4, 0); --giro: 24deg; transform-origin: 65.2% 82.1%; clip-path: polygon(61.6% 75%, 100% 55.4%, 100% 100%, 62% 100%, 58% 76%); }
-.wk-manoabre__parte:not(.wk-manoabre__parte--palma) {
-  transform: rotate(calc((1 - var(--a)) * var(--giro))) scale(calc(0.5 + var(--a) * 0.5));
-  opacity: calc(0.4 + var(--a) * 0.6);
-}
-/* Párpado: tapa el ojo de la palma hasta el último paso */
-.wk-manoabre__parpado { position: absolute; left: 33.8%; top: 45.4%; width: 14%; height: 24%; border-radius: 50%; background: #12397a; transform-origin: 50% 50%; transition: transform 0.9s var(--wk-ease); }
-.wk-manoabre__parpado::after { content: ''; position: absolute; left: 50%; top: 14%; bottom: 14%; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--blue-glow); opacity: 0.7; }
-.wk-orbe.is-despierta .wk-manoabre__parpado { transform: scaleX(0); animation: wk-mano-parpadeo 5.5s 1.4s ease-in-out infinite; }
-@keyframes wk-mano-parpadeo { 0%, 90%, 100% { transform: scaleX(0); } 94%, 95% { transform: scaleX(1); } }
+/* "Así nacen las criaturas" (06/12/2026, segunda versión): un monstruo que se llena de líquido con cada paso
+   (--luz, de 0 a 1) y en el último abre los ojos y parpadea. La silueta está en inicio.js. */
+.wk-monstruo__caja { position: relative; width: clamp(190px, 21vw, 280px); }
+.wk-monstruo { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.wk-monstruo__halo { position: absolute; inset: -14% -20%; border-radius: 50%; background: radial-gradient(circle at 50% 55%, rgb(143 197 255 / calc(0.1 + var(--luz) * 0.45)), transparent 64%); transition: background 1.2s ease; }
+.wk-monstruo__cuerpo { fill: var(--blue-deep); }
+.wk-monstruo__borde { fill: none; stroke: var(--blue-dark); stroke-width: 2; stroke-linejoin: round; }
+.wk-monstruo__nivel { transform: translateY(calc((1 - var(--luz)) * 232px)); transition: transform 1.6s var(--wk-ease); }
+.wk-monstruo__ola { animation: wk-monstruo-ola 4s linear infinite; }
+.wk-monstruo__ola--atras { fill: #4C8ED9; opacity: 0.55; animation-duration: 6.5s; animation-direction: reverse; transform: translateY(-5px); }
+@keyframes wk-monstruo-ola { from { translate: 0 0; } to { translate: 100px 0; } }
+.wk-monstruo__burbuja { fill: rgb(255 255 255 / 0.7); opacity: 0; animation: wk-monstruo-burbuja 4.5s calc(var(--k) * 0.9s) ease-in infinite; }
+@keyframes wk-monstruo-burbuja { 0% { opacity: 0; transform: none; } 15% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(calc(var(--luz) * -200px)); } }
+.wk-monstruo__astas { fill: none; stroke: var(--blue-deep); stroke-width: 6; stroke-linecap: round; }
+.wk-monstruo__rasgos, .wk-monstruo__boca { fill: none; stroke: rgb(76 142 217 / 0.75); stroke-width: 1.8; stroke-linecap: round; }
+.wk-monstruo__boca { stroke-width: 2.2; }
+.wk-monstruo__colmillo { fill: #e6f1ff; stroke: var(--blue-night); stroke-width: 1; stroke-linejoin: round; }
+/* Ojos cerrados: línea oscura con borde claro, para que se vean sobre el cuerpo vacío y sobre el líquido */
+.wk-monstruo__cerrado { fill: none; stroke: var(--blue-night); stroke-width: 2.2; stroke-linecap: round; paint-order: stroke; filter: drop-shadow(0 0 1.2px rgb(207 230 255 / 0.95)); transition: opacity 0.4s ease; }
+.wk-monstruo__abierto { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scaleY(0.1); transition: opacity 0.5s ease, transform 0.9s var(--wk-ease); }
+.wk-monstruo__abierto > path { fill: #eaf6ff; stroke: var(--blue-night); stroke-width: 1.2; filter: drop-shadow(0 0 4px #8FC5FF) drop-shadow(0 0 10px rgb(143 197 255 / 0.9)); }
+.wk-monstruo__pupila { fill: var(--blue-night); }
+.wk-orbe.is-despierta .wk-monstruo__cerrado { opacity: 0; }
+.wk-orbe.is-despierta .wk-monstruo__abierto { opacity: 1; transform: none; animation: wk-monstruo-parpadeo 5s 2s ease-in-out infinite; }
+@keyframes wk-monstruo-parpadeo { 0%, 91%, 100% { transform: none; } 95% { transform: scaleY(0.08); } }
+
+/* Botones para avanzar de a un paso: solo en el celular (en la compu está la lista) */
+.wk-pasos__mover { display: none; }
+.wk-pasos__flecha { min-height: 46px; padding: 0 18px; border: 1px solid var(--blue-mid); border-radius: 999px; background: var(--white); color: var(--blue-deep); font: 600 0.95rem var(--wk-body); cursor: pointer; }
+.wk-pasos__flecha--sig { background: var(--blue-deep); border-color: var(--blue-deep); color: var(--white); }
+.wk-pasos__flecha:disabled { opacity: 0.35; cursor: default; }
+.wk-pasos__puntos { display: flex; flex: 1; justify-content: center; gap: 6px; }
+.wk-pasos__puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgb(28 90 166 / 0.2); transition: background 0.4s ease, transform 0.4s ease; }
+.wk-pasos__puntos i.is-hecho { background: var(--blue-mid); }
 @media (max-width: 1099px) {
-  .wk-orbe .wk-manoabre { grid-row: span 2; width: clamp(120px, 24vw, 180px); }
+  .wk-orbe .wk-monstruo__caja { grid-row: span 2; width: clamp(130px, 24vw, 190px); }
+}
+/* Celular: el monstruo arriba y centrado, después el paso (foto grande, número, título y texto) y los botones */
+@media (max-width: 749px) {
+  .wk-orbe { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: 10px; }
+  .wk-orbe .wk-monstruo__caja { grid-row: auto; width: 150px; }
+  .wk-orbe__texto { min-height: 2.7em; font-size: 1.05rem; }
+  .wk-pasos__lista { display: none; }
+  .wk-pasos { gap: 18px; }
+  .wk-pasos__panel { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .wk-pasos__imagen { aspect-ratio: 4 / 3; border-radius: 16px; }
+  .wk-pasos__mover { display: flex; align-items: center; gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wk-manoabre__parte, .wk-manoabre__parpado { transition-duration: 0.01s; }
-  .wk-orbe.is-despierta .wk-manoabre__parpado { animation: none; }
+  .wk-monstruo__ola, .wk-monstruo__burbuja { animation: none; }
+  .wk-orbe.is-despierta .wk-monstruo__abierto { animation: none; }
 }
 
 /* Ficha · "Cómo cuidarla" (06/12/2026): ya no queda corrida a un costado. Ocupa el ancho, centrada, con una escena chica:
@@ -1430,3 +1457,5 @@ a.wk-contacto__tarjeta:hover { border-color: var(--acento); transform: translate
 @media (prefers-reduced-motion: reduce) {
   .wk-cuidado__pincel, .wk-cuidado__polvo { animation: none; }
 }
+.wk-panel-abrir[hidden] { display: none; }
+#categorias[hidden] { display: none; }
