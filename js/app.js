@@ -43,9 +43,9 @@ const sinCarga = document.documentElement.classList.contains('wk-sin-carga');
 function abrirTelon() {
   const carga = $('#carga');
   if (!carga) return;
-  try { sessionStorage.setItem('wk-visto', '1'); } catch { /* sin almacenamiento */ }
+  try { sessionStorage.setItem('wk-visto', '1'); localStorage.setItem('wk-visto', '1'); } catch { /* sin almacenamiento */ }
   carga.classList.add('is-abriendo');
-  setTimeout(() => carga.remove(), sinCarga ? 0 : 1900);
+  setTimeout(() => carga.remove(), sinCarga ? 0 : 900);
 }
 
 async function arrancar() {
@@ -88,7 +88,8 @@ async function arrancar() {
   // Cambios de # dentro de la misma página (anclas) no vuelven a dibujar
   window.addEventListener('popstate', () => { if (location.pathname + location.search !== rutaActual) ruta(); });
   window.addEventListener('wk:ruta', ruta);
-  await Promise.all([ruta(), new Promise((r) => setTimeout(r, sinCarga ? 0 : 2600))]);
+  // La entrada dura lo justo para que se dibuje el logo (unos 0,8 s): antes eran 2,6 s más 1,7 s de salida
+  await Promise.all([ruta(), new Promise((r) => setTimeout(r, sinCarga ? 0 : 800))]);
   abrirTelon();
 }
 

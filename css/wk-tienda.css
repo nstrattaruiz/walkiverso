@@ -346,6 +346,11 @@ html.wk-buscando { overflow: hidden; }
   .wk-ficha__principal { max-width: min(100%, 290px); }
   .wk-ficha__grilla { gap: 22px; }
   .wk-tienda__barra p { white-space: nowrap; }
-  .wk-orden { min-width: 0; flex: 1; }
+  /* Cantidad y Filtros arriba; el orden en su propia fila para que "Disponibles primero" se lea entero */
+  .wk-tienda__barra { flex-wrap: wrap; row-gap: 10px; }
+  .wk-orden { min-width: 0; flex: 1 1 100%; order: 3; }
   .wk-orden select { width: 100%; }
 }
+
+/* Carrito: tope de stock (sin decir cuántas quedan) */
+.wk-linea__tope { display: block; margin-top: 4px; font-size: 0.78rem; font-weight: 600; color: var(--fg-2); }

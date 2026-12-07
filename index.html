@@ -15,8 +15,10 @@
         // GitHub Pages no conoce las rutas de la web (/tienda, /producto/…): 404.html guarda la pedida y vuelve acá
         var ruta = sessionStorage.getItem('wk-ruta');
         if (ruta) { sessionStorage.removeItem('wk-ruta'); history.replaceState(null, '', ruta); }
-        // La animación de carga se muestra una vez por visita
-        if (sessionStorage.getItem('wk-visto')) document.documentElement.classList.add('wk-sin-carga');
+        // La animación de carga se muestra solo la primera vez (en este navegador), y nunca a quien llega desde un anuncio
+        // o una campaña (utm_*, fbclid, gclid): esa persona viene a ver un producto y no tiene que esperar
+        var campania = /[?&](utm_[a-z]+|fbclid|gclid)=/i.test(location.search);
+        if (campania || sessionStorage.getItem('wk-visto') || localStorage.getItem('wk-visto')) document.documentElement.classList.add('wk-sin-carga');
       } catch (e) { /* sin almacenamiento */ }
     })();
   </script>
@@ -57,7 +59,7 @@
       requestAnimationFrame(function cuadro(ahora) {
         if (!c.isConnected) return;
         var dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-        var t = Math.max(0, Math.min(1, (ahora - t0 - 350) / 1500)), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        var t = Math.max(0, Math.min(1, (ahora - t0 - 60) / 650)), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         var r = logo.getBoundingClientRect(), px = r.left + r.width * e, py = r.top + r.height * (0.5 + 0.3 * Math.sin(e * 9)), i;
         logo.style.setProperty('--wk-p', (e * 118) + '%');
         x.clearRect(0, 0, innerWidth, innerHeight);

@@ -44,7 +44,7 @@ function linea(l, moneda) {
           <button type="button" data-linea="${l.line}" data-cant="${l.quantity - 1}" aria-label="Quitar una unidad de ${esc(l.title)}">−</button>
           <b aria-live="polite">${l.quantity}</b>
           <button type="button" data-linea="${l.line}" data-cant="${l.quantity + 1}" aria-label="Sumar una unidad de ${esc(l.title)}"${l.maxQuantity !== null && l.quantity >= l.maxQuantity ? ' disabled' : ''}>+</button>
-        </span>`}
+        </span>${l.maxQuantity !== null && l.quantity >= l.maxQuantity ? '<small class="wk-linea__tope">No hay más disponibles</small>' : ''}`}
       </div>
       <div class="wk-linea__fin">
         <strong>${tienda.formatear(l.total, moneda)}</strong>
