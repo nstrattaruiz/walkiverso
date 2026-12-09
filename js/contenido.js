@@ -75,9 +75,10 @@ export const SECCIONES = {
     ctaPronto: 'Próximamente',   // en lugar del botón, mientras Walkurio no esté publicado (js/config.js)
     texto: 'Un universo que crece con cada criatura, cada historia y cada nueva creación.',
   },
+  // icono: un ícono de la web (i-ojo, i-sello…) o una imagen (silueta en PNG transparente; toma el color del círculo)
   diferencia: [
-    { titulo: 'Una criatura', texto: 'Un ser con nombre, historia y personalidad.', icono: 'i-ojo', cta: 'Ver criaturas', href: '/tienda?tipo=criatura' },
-    { titulo: 'Un artefacto', texto: 'Un artefacto mágico decorativo y/o funcional.', icono: 'i-sello', cta: 'Ver artefactos', href: '/tienda?tipo=artefacto' },
+    { titulo: 'Una criatura', texto: 'Un ser con nombre, historia y personalidad.', icono: 'img/icono-criatura.png', cta: 'Ver criaturas', href: '/tienda?tipo=criatura' },
+    { titulo: 'Un artefacto', texto: 'Un artefacto mágico decorativo y/o funcional.', icono: 'img/icono-artefacto.png', cta: 'Ver artefactos', href: '/tienda?tipo=artefacto' },
   ],
   tienda: { sobre: 'Tienda', titulo: 'Todas las criaturas y artefactos disponibles' },
 };

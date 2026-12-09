@@ -482,7 +482,7 @@ export async function inicio() {
       ${raices()}
       <div class="wk-cont wk-diferencia">
         ${S.diferencia.map((d, i) => `<a class="wk-diferencia__item" href="${d.href}" data-link data-ver style="--d:${i}">
-          <span class="wk-diferencia__icono">${icono(d.icono)}</span>
+          <span class="wk-diferencia__icono">${/\.(png|svg|webp)$/i.test(d.icono) ? `<i class="wk-diferencia__silueta" style="-webkit-mask-image:url('${esc(d.icono)}');mask-image:url('${esc(d.icono)}')"></i>` : icono(d.icono)}</span>
           <span class="wk-diferencia__texto"><strong class="wk-titulo wk-titulo--m">${esc(d.titulo)}</strong><span>${esc(d.texto)}</span></span>
           <span class="wk-diferencia__cta">${esc(d.cta)} ${flecha}</span>
         </a>`).join('')}
