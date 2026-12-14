@@ -35,6 +35,9 @@ export async function ficha(handle) {
   const variante = () => p.variants.find((v) => (v.options ?? []).every((x, i) => x === elegido[i])) ?? null;
   const fotos = pz.images.length ? pz.images : [null];
   const meta = metaDe(pz);
+  // Videos del producto: varios con el módulo "Varios videos por producto"; si no, el de siempre
+  const videos = p.videos?.length ? p.videos : p.video ? [p.video] : [];
+  const idVideo = (i) => (i ? `video-${i + 1}` : 'video');
   const volver = pz.tipo === 'criatura' || pz.tipo === 'artefacto' ? `/tienda?tipo=${pz.tipo}` : '/cursos';
 
   app.innerHTML = `
@@ -43,9 +46,9 @@ export async function ficha(handle) {
       <div class="wk-cont wk-ficha__grilla">
         <div class="wk-ficha__galeria">
           <div class="wk-ficha__principal" id="principal" data-inclina>${arte(pz, { img: fotos[0], ancho: 1024, sizes: '(max-width: 900px) 100vw, 50vw', perezosa: false })}</div>
-          ${fotos.length > 1 || p.video ? `<div class="wk-ficha__miniaturas" role="group" aria-label="Galería de ${esc(pz.name)}">
+          ${fotos.length > 1 || videos.length ? `<div class="wk-ficha__miniaturas" role="group" aria-label="Galería de ${esc(pz.name)}">
             ${fotos.map((f, i) => `<button type="button" data-foto="${i}" aria-label="Ver foto ${i + 1} de ${fotos.length}" aria-pressed="${i === 0}">${arte(pz, { img: f, ancho: 320, sizes: '90px' })}</button>`).join('')}
-            ${p.video ? `<button type="button" data-video aria-label="Ver el video de ${esc(pz.name)}"><img src="${esc(p.video.thumbnail)}" alt="" loading="lazy"><span aria-hidden="true">▶</span></button>` : ''}
+            ${videos.map((v, i) => `<button type="button" data-video="${idVideo(i)}" aria-label="${videos.length > 1 ? `Ver el video ${i + 1} de ${videos.length}` : `Ver el video de ${esc(pz.name)}`}"><img src="${esc(v.thumbnail)}" alt="" loading="lazy"><span aria-hidden="true">▶</span></button>`).join('')}
           </div>` : ''}
         </div>
 
@@ -123,7 +126,7 @@ export async function ficha(handle) {
       </div>
     </section>` : ''}
 
-    ${p.video ? `<section class="wk-seccion wk-seccion--corta wk-blanco"><div class="wk-cont wk-cont--angosto"><div class="wk-video${p.video.vertical ? ' wk-video--vertical' : ''}" id="video"><iframe src="${esc(p.video.embedUrl)}" title="Video de ${esc(pz.name)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div></section>` : ''}
+    ${videos.length ? `<section class="wk-seccion wk-seccion--corta wk-blanco"><div class="wk-cont wk-cont--angosto">${videos.map((v, i) => `<div class="wk-video${v.vertical ? ' wk-video--vertical' : ''}" id="${idVideo(i)}"><iframe src="${esc(v.embedUrl)}" title="Video ${videos.length > 1 ? `${i + 1} ` : ''}de ${esc(pz.name)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div></section>` : ''}
     ${p.faq?.length ? `<section class="wk-seccion wk-blanco"><div class="wk-cont wk-cont--angosto"><header class="wk-cab"><h2 class="wk-titulo wk-titulo--m">Sobre ${esc(n.esta)}</h2></header>${faq(p.faq.map((x) => ({ q: x.q, a: `<p>${esc(x.a)}</p>` })), 'faq-pieza')}</div></section>` : ''}
     <div id="otras"></div>`;
 
@@ -137,7 +140,7 @@ export async function ficha(handle) {
   // Si las miniaturas no entran en un renglón, se deslizan: se marca para desvanecer los bordes
   const tira = $('.wk-ficha__miniaturas');
   if (tira) tira.classList.toggle('is-desliza', tira.scrollWidth > tira.clientWidth + 2);
-  $('[data-video]')?.addEventListener('click', () => $('#video')?.scrollIntoView({ block: 'center' }));
+  $$('[data-video]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.video)?.scrollIntoView({ block: 'center' })));
 
   // ---- compra
   // E-book que se lee en la cuenta: 'tuyo' si ya lo tiene, 'ingresar' si no inició sesión (sin cuenta no se puede comprar)

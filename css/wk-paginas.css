@@ -19,6 +19,8 @@
 .wk-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--wk-radio); background: var(--blue-night); }
 .wk-video--vertical { aspect-ratio: 9 / 16; max-width: 380px; margin-inline: auto; }
 .wk-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Varios videos en la ficha: uno abajo del otro */
+.wk-video + .wk-video { margin-top: clamp(20px, 3vw, 32px); }
 
 /* ---- Checkout en pasos ---- */
 .wk-compra { padding-bottom: var(--wk-seccion); }
