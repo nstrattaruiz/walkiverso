@@ -114,6 +114,25 @@ export function catalogo() {
   })().catch((e) => { cache = null; throw e; });
   return cache;
 }
+/**
+ * El catálogo más los productos de los cursos que no se muestran en la tienda (en el panel, el curso con "Mostrar el
+ * producto en la tienda" apagado): no vienen en el listado, pero la tarjeta del curso saca de ahí la imagen y los datos.
+ */
+export async function conCursos(piezas, cursos) {
+  const handles = cursos.map((c) => c.product?.handle).filter(Boolean);
+  // El producto de un curso es un curso aunque en el panel no tenga tipo ni categoría
+  return (await completar(piezas, handles)).map((x) => (handles.includes(x.handle) ? { ...x, tipo: 'curso', type: TIPOS.curso } : x));
+}
+
+/** Suma al catálogo los productos (por handle) que no vienen en el listado: los de cursos que no se muestran en la tienda. */
+export async function completar(piezas, handles) {
+  const faltan = [...new Set(handles)].filter((h) => h && !piezas.some((x) => x.handle === h));
+  if (!faltan.length) return piezas;
+  const cats = await tienda.categorias().catch(() => []);
+  const extra = await Promise.all(faltan.map((h) => tienda.productos.uno(h).then((p) => pieza(p, cats)).catch(() => null)));
+  return [...piezas, ...extra.filter(Boolean)];
+}
+
 /** Después de una compra cambia la disponibilidad: se vuelve a pedir. */
 export const olvidarCatalogo = () => { cache = null; };
 

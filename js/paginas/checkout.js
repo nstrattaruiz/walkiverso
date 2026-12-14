@@ -3,7 +3,7 @@
 // Medios de pago y envíos: los que se habilitan en el panel. Los totales los calcula siempre la plataforma.
 import { $, $$, app, esc, estado, flecha, icono, ir, plano, titular } from '../ui/util.js';
 import { tienda } from '../datos/tienda.js';
-import { catalogo, olvidarCatalogo } from '../datos/modelo.js';
+import { catalogo, completar, conCursos, olvidarCatalogo } from '../datos/modelo.js';
 import { PAIS_ENVIOS } from '../config.js';
 
 const dinero = (c, moneda) => tienda.formatear(c, moneda);
@@ -17,7 +17,10 @@ const pantalla = (titulo, texto, boton) => { app.innerHTML = `<section class="wk
 export async function checkout() {
   titular('Finalizar compra');
   const { info, cliente } = estado;
-  const [carro, op, piezas] = await Promise.all([tienda.carrito.ver(), tienda.checkout.opciones(), catalogo().catch(() => [])]);
+  const [carro, op, todo, cursos] = await Promise.all([tienda.carrito.ver(), tienda.checkout.opciones(), catalogo().catch(() => []),
+    info.modules?.courses ? tienda.cursos.listar().catch(() => []) : []]);
+  // Un curso no lleva envío: su producto se reconoce por el curso (aunque no se muestre en la tienda ni tenga tipo)
+  const piezas = await conCursos(await completar(todo, carro.lines.map((l) => l.handle)).catch(() => todo), cursos).catch(() => todo);
   if (!carro.lines.length) return pantalla('Tu carrito está vacío', '', `<a class="wk-btn wk-btn--tinta" href="/tienda" data-link>Explorar tienda ${flecha}</a>`);
   if (!op.payments.length) return pantalla('Todavía no se puede comprar online', 'Escribinos y coordinamos tu pedido.', `<a class="wk-btn wk-btn--tinta" href="/contacto" data-link>Contacto ${flecha}</a>`);
 
@@ -85,6 +88,7 @@ export async function checkout() {
             ${hayEntrega ? `<fieldset data-paso="entrega" hidden>
               <legend tabindex="-1">Entrega</legend>
               <div class="wk-radios">${op.shipping.map((e, i) => radio('envio', e.id, e.name, [e.description, e.pickupAddress ? `Se retira en ${e.pickupAddress}` : '', e.freeOverCents && !e.payOnDelivery ? `Gratis desde ${dinero(e.freeOverCents, op.currency)}` : ''].filter(Boolean).join(' · '), i === 0, `<b>${precioEnvio(e)}</b>`)).join('')}</div>
+              ${op.shipping.some((e) => e.dacHome) ? `<div class="wk-dac-modo" id="dac-modo" role="radiogroup" aria-labelledby="dac-modo-titulo" hidden><p class="wk-dac-modo__titulo" id="dac-modo-titulo">¿Cómo lo querés recibir?</p><div class="wk-radios wk-dac-modo__opciones">${radio('modoDac', 'domicilio', 'Envío a domicilio', 'Lo recibís en tu casa', true)}${radio('modoDac', 'agencia', 'Retiro en agencia DAC', 'Lo retirás en la agencia que elijas', false)}</div></div>` : ''}
               ${op.dacAgencies?.length ? `<div id="agencia-caja" class="wk-form" hidden>
                 <div class="wk-fila">
                   <label class="wk-campo">Departamento<select name="agenciaDepto"><option value="">Elegí</option></select></label>
@@ -140,7 +144,8 @@ export async function checkout() {
   const datos = () => Object.fromEntries(new FormData(form));
   const envioDe = (id) => op.shipping.find((e) => e.id === id);
   // Envío a agencia DAC (módulo de la plataforma): en vez de la dirección se elige departamento y agencia
-  const esAgencia = () => hayEntrega && !!envioDe(datos().envio)?.dacAgency;
+  // Si el envío deja elegir (dacHome), es a agencia solo cuando el cliente elige "Retiro en agencia DAC"
+  const esAgencia = () => { const e = hayEntrega && envioDe(datos().envio); return !!e?.dacAgency && (!e.dacHome || datos().modoDac === 'agencia'); };
   const conEnvio = () => hayEntrega && !envioDe(datos().envio)?.pickup;
   const conDireccion = () => conEnvio() && !esAgencia();
   const agencias = op.dacAgencies ?? [];
@@ -179,6 +184,8 @@ export async function checkout() {
   function cajasEntrega() {
     if (!hayEntrega) return;
     $('#direccion-caja').hidden = !conDireccion();
+    const modo = $('#dac-modo');
+    if (modo) modo.hidden = !envioDe(datos().envio)?.dacHome;
     const ag = $('#agencia-caja');
     if (ag) { ag.hidden = !esAgencia(); if (esAgencia()) pintarDeptos(); }
     const recibe = $('#recibe-caja');
@@ -353,6 +360,7 @@ export async function checkout() {
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'envio') { cajasEntrega(); pintarPagos(); cotizar(); }
+    if (e.target.name === 'modoDac') { cajasEntrega(); cotizar(); $('[data-paso="entrega"] [data-error]').textContent = ''; }
     if (e.target.name === 'agenciaDepto') { pintarAgencias(); cotizar(); }
     if (e.target.name === 'agencia') { infoAgencia(); cotizar(); if (e.target.value) $('[data-paso="entrega"] [data-error]').textContent = ''; }
     if (e.target.name === 'departamento') cotizar(); // el envío puede costar distinto según el departamento

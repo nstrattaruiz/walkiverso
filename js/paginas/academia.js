@@ -2,7 +2,7 @@
 // Los cursos salen del módulo Cursos del panel; nivel y duración, de las características de su producto.
 import { $, $$, app, esc, estado, flecha, ir, titular } from '../ui/util.js';
 import { tienda } from '../datos/tienda.js';
-import { catalogo } from '../datos/modelo.js';
+import { catalogo, conCursos } from '../datos/modelo.js';
 import { arte, grilla } from '../ui/tarjeta.js';
 import { abrirCarrito } from '../ui/carrito.js';
 import { aparecer } from '../anim/efectos.js';
@@ -71,7 +71,7 @@ export async function academia() {
     <section class="wk-seccion wk-blanco wk-con-raices" id="cursos">
       ${raices()}
       <div class="wk-cont">
-        ${filaCursos(lista, piezas)}
+        ${filaCursos(lista, await conCursos(piezas, lista))}
       </div>
     </section>
     ${ebooks.length ? `

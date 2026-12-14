@@ -4,7 +4,7 @@
 // Ritmo: misteriosa → comercial → narrativa → comercial → humana → comercial.
 import { $, $$, app, esc, estado, flecha, icono, plano, reducido, titular } from '../ui/util.js';
 import { tienda } from '../datos/tienda.js';
-import { catalogo, porDisponibilidad } from '../datos/modelo.js';
+import { catalogo, conCursos, porDisponibilidad } from '../datos/modelo.js';
 import { arte, insignia, tarjeta, fila, metaDe } from '../ui/tarjeta.js';
 import { abrirModal, cerrarModal, raices } from '../ui/piezas.js';
 import { NOMBRE, precio } from '../datos/modelo.js';
@@ -456,6 +456,8 @@ export async function inicio() {
     catalogo().catch(() => []),
     estado.info.modules?.courses ? tienda.cursos.listar().catch(() => []) : [],
   ]);
+  // Los productos de cursos que no se muestran en la tienda no vienen en el catálogo: la tarjeta del curso los necesita
+  const piezasCursos = await conCursos(todo, cursos).catch(() => todo);
   if (!$('#resto')) return () => detener.forEach((f) => f());   // el visitante ya se fue a otra página
 
   // Qué va en cada sección y con qué respaldo: js/secciones/reglas.js
@@ -519,7 +521,7 @@ export async function inicio() {
       ${raices()}
       <div class="wk-cont">
         ${cabecera({ sobre: T.ACADEMIA.sobre, titulo: esc(T.ACADEMIA.titulo), texto: `${T.ACADEMIA.subtitulo} ${T.ACADEMIA.texto}`, ancha: true })}
-        ${filaCursos(cursos.slice(0, 3), todo)}
+        ${filaCursos(cursos.slice(0, 3), piezasCursos)}
         ${verMas({ href: '/cursos', texto: T.ACADEMIA.cta })}
       </div>
     </section>
