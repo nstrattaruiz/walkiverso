@@ -354,3 +354,7 @@ html.wk-buscando { overflow: hidden; }
 
 /* Carrito: tope de stock (sin decir cuántas quedan) */
 .wk-linea__tope { display: block; margin-top: 4px; font-size: 0.78rem; font-weight: 600; color: var(--fg-2); }
+
+/* Checkout: agencia DAC elegida (dirección y horario) */
+.wk-agencia { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--sup-2); font-size: 0.9rem; line-height: 1.45; }
+.wk-agencia small { color: var(--fg-2); }

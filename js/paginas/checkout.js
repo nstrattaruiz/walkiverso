@@ -85,6 +85,13 @@ export async function checkout() {
             ${hayEntrega ? `<fieldset data-paso="entrega" hidden>
               <legend tabindex="-1">Entrega</legend>
               <div class="wk-radios">${op.shipping.map((e, i) => radio('envio', e.id, e.name, [e.description, e.pickupAddress ? `Se retira en ${e.pickupAddress}` : '', e.freeOverCents && !e.payOnDelivery ? `Gratis desde ${dinero(e.freeOverCents, op.currency)}` : ''].filter(Boolean).join(' · '), i === 0, `<b>${precioEnvio(e)}</b>`)).join('')}</div>
+              ${op.dacAgencies?.length ? `<div id="agencia-caja" class="wk-form" hidden>
+                <div class="wk-fila">
+                  <label class="wk-campo">Departamento<select name="agenciaDepto"><option value="">Elegí</option></select></label>
+                  <label class="wk-campo">Agencia DAC<select name="agencia" disabled><option value="">Elegí el departamento</option></select></label>
+                </div>
+                <p class="wk-agencia" id="agencia-info" hidden></p>
+              </div>` : ''}
               <div id="direccion-caja" class="wk-form">
                 <label class="wk-campo">Dirección<input name="direccion" autocomplete="street-address" placeholder="Calle, número y apartamento" value="${esc(cliente?.address ?? '')}"></label>
                 <div class="wk-fila">
@@ -132,7 +139,51 @@ export async function checkout() {
   resumenCaja.open = window.innerWidth >= 900;
   const datos = () => Object.fromEntries(new FormData(form));
   const envioDe = (id) => op.shipping.find((e) => e.id === id);
-  const conDireccion = () => hayEntrega && !envioDe(datos().envio)?.pickup;
+  // Envío a agencia DAC (módulo de la plataforma): en vez de la dirección se elige departamento y agencia
+  const esAgencia = () => hayEntrega && !!envioDe(datos().envio)?.dacAgency;
+  const conEnvio = () => hayEntrega && !envioDe(datos().envio)?.pickup;
+  const conDireccion = () => conEnvio() && !esAgencia();
+  const agencias = op.dacAgencies ?? [];
+  const agenciaDe = (code) => agencias.find((a) => String(a.code) === String(code));
+  /** Departamentos con agencia; si el envío llega solo a algunos, solo esos. */
+  function pintarDeptos() {
+    const sel = form.agenciaDepto;
+    if (!sel) return;
+    const permitidos = envioDe(datos().envio)?.regions;
+    const deptos = [...new Set(agencias.map((a) => a.department))].filter((x) => !permitidos || permitidos.includes(x));
+    const antes = sel.value;
+    sel.innerHTML = `<option value="">Elegí</option>${deptos.map((x) => `<option${x === antes ? ' selected' : ''}>${esc(x)}</option>`).join('')}`;
+    if (deptos.length === 1) sel.value = deptos[0];
+    pintarAgencias();
+  }
+  function pintarAgencias() {
+    const sel = form.agencia;
+    if (!sel) return;
+    const depto = form.agenciaDepto.value;
+    const lista = agencias.filter((a) => a.department === depto);
+    const antes = sel.value;
+    sel.disabled = !lista.length;
+    sel.innerHTML = lista.length
+      ? `<option value="">Elegí la agencia</option>${lista.map((a) => `<option value="${a.code}"${String(a.code) === antes ? ' selected' : ''}>${esc(a.name)}${a.city && a.city !== a.department && a.city !== a.name ? ` (${esc(a.city)})` : ''}</option>`).join('')}`
+      : '<option value="">Elegí el departamento</option>';
+    if (lista.length === 1) sel.value = String(lista[0].code);
+    infoAgencia();
+  }
+  function infoAgencia() {
+    const caja = $('#agencia-info');
+    if (!caja) return;
+    const a = agenciaDe(form.agencia?.value);
+    caja.hidden = !a;
+    caja.innerHTML = a ? `<strong>${esc(a.address || a.name)}</strong>${a.city ? `, ${esc(a.city)}` : ''}${a.hours ? `<br><small>${esc(a.hours).replace(/\n/g, ' · ')}</small>` : ''}` : '';
+  }
+  function cajasEntrega() {
+    if (!hayEntrega) return;
+    $('#direccion-caja').hidden = !conDireccion();
+    const ag = $('#agencia-caja');
+    if (ag) { ag.hidden = !esAgencia(); if (esAgencia()) pintarDeptos(); }
+    const recibe = $('#recibe-caja');
+    if (recibe) recibe.hidden = !conEnvio();
+  }
   let cupon = '';
   // Tarjeta de regalo (módulo): paga todo o parte; lo que falta se paga con el medio elegido
   let tarjeta = '';
@@ -144,12 +195,13 @@ export async function checkout() {
     return tienda.checkout.confirmar({
       metodoPago: d.pago, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null,
       departamento: conDireccion() ? d.departamento || null : null, // envío por zona (módulo)
+      agenciaDac: esAgencia() ? Number(d.agencia) || null : null, // la dirección del pedido la pone la plataforma con la agencia
       direccion: conDireccion() ? [d.direccion, d.ciudad, d.departamento, d.pais].filter(Boolean).join(', ') : d.pais,
       nota: d.nota,
       cliente: { nombre: d.nombre, email: d.email, telefono: d.telefono || null, documento: d.documento || null, nacimiento: d.nacimiento || null }, volver: '/pedido',
       // Opciones del checkout (panel): empresa para la factura y quién recibe el envío
       empresa: d.razonSocial || d.rut ? { razonSocial: d.razonSocial || '', rut: d.rut || '' } : null,
-      recibe: conDireccion() && d.recibeNombre ? { nombre: d.recibeNombre, telefono: d.recibeTelefono || null } : null,
+      recibe: conEnvio() && d.recibeNombre ? { nombre: d.recibeNombre, telefono: d.recibeTelefono || null } : null,
     });
   };
   // Tarjeta en el paso de pago (módulo "Tarjeta dentro de la web" del panel): al elegir Mercado Pago, el formulario
@@ -215,7 +267,7 @@ export async function checkout() {
     const medio = d.pago || pagos.find((p) => !p.shippingMethodIds || (envioElegido && p.shippingMethodIds.includes(envioElegido)))?.method;
     if (!medio) return false;
     try {
-      const t = await tienda.checkout.cotizar({ metodoPago: medio, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null, departamento: conDireccion() ? d.departamento || null : null });
+      const t = await tienda.checkout.cotizar({ metodoPago: medio, envio: hayEntrega ? d.envio : null, cupon: cupon || null, tarjetaRegalo: tarjeta || null, departamento: conDireccion() ? d.departamento || null : null, agenciaDac: esAgencia() ? Number(d.agencia) || null : null });
       if (!d.pago && t.paymentAdjustCents) {
         t.totalCents -= t.paymentAdjustCents;
         if (t.amountDueCents != null) t.amountDueCents -= t.paymentAdjustCents;
@@ -246,7 +298,10 @@ export async function checkout() {
     const caja = $(`[data-paso="${paso}"]`);
     const aviso = $('[data-error]', caja);
     aviso.textContent = '';
-    if (paso === 'entrega') ['direccion', 'ciudad'].forEach((c) => { form[c].required = conDireccion(); });
+    if (paso === 'entrega') {
+      ['direccion', 'ciudad'].forEach((c) => { form[c].required = conDireccion(); });
+      ['agenciaDepto', 'agencia'].forEach((c) => { if (form[c]) form[c].required = esAgencia(); });
+    }
     const falta = $$('input, select, textarea', caja).find((i) => !i.checkValidity());
     if (falta) { falta.focus(); falta.reportValidity?.(); aviso.textContent = falta.name === 'pago' ? 'Elegí cómo vas a pagar.' : 'Revisá los datos marcados.'; return false; }
     if (paso === 'datos' && hayFisicas && plano(form.pais.value) !== plano(PAIS_ENVIOS)) {
@@ -262,7 +317,7 @@ export async function checkout() {
     const envio = hayEntrega ? envioDe(d.envio) : null;
     $('#repaso').innerHTML = `
       <div><span>Contacto</span><p>${esc(d.nombre)} · ${esc(d.email)}</p><button type="button" data-ir="datos">Cambiar</button></div>
-      ${envio ? `<div><span>Entrega</span><p>${esc(envio.name)}${envio.pickup ? '' : ` · ${esc([d.direccion, d.ciudad, d.departamento].filter(Boolean).join(', '))}`}</p><button type="button" data-ir="entrega">Cambiar</button></div>` : ''}`;
+      ${envio ? `<div><span>Entrega</span><p>${esc(envio.name)}${envio.pickup ? '' : esAgencia() ? ` · ${esc((() => { const a = agenciaDe(d.agencia); return a ? `Agencia ${a.name}: ${a.address}` : ''; })())}` : ` · ${esc([d.direccion, d.ciudad, d.departamento].filter(Boolean).join(', '))}`}</p><button type="button" data-ir="entrega">Cambiar</button></div>` : ''}`;
   }
 
   function mostrar(paso, { foco = true } = {}) {
@@ -297,7 +352,9 @@ export async function checkout() {
     if (b) irA(b.dataset.ir ?? b.dataset.escalon);
   });
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'envio') { $('#direccion-caja').hidden = !conDireccion(); const recibe = $('#recibe-caja'); if (recibe) recibe.hidden = !conDireccion(); pintarPagos(); cotizar(); }
+    if (e.target.name === 'envio') { cajasEntrega(); pintarPagos(); cotizar(); }
+    if (e.target.name === 'agenciaDepto') { pintarAgencias(); cotizar(); }
+    if (e.target.name === 'agencia') { infoAgencia(); cotizar(); if (e.target.value) $('[data-paso="entrega"] [data-error]').textContent = ''; }
     if (e.target.name === 'departamento') cotizar(); // el envío puede costar distinto según el departamento
     if (e.target.name === 'pago') cotizar();
   });
@@ -346,8 +403,7 @@ export async function checkout() {
     } catch (err) { aviso.textContent = err.message; boton.disabled = false; }
   });
 
-  if (hayEntrega) $('#direccion-caja').hidden = !conDireccion();
-  if ($('#recibe-caja')) $('#recibe-caja').hidden = !conDireccion();
+  cajasEntrega();
   pintarPagos();
   mostrar('datos', { foco: false });
   cotizar();
@@ -386,6 +442,7 @@ export async function pedido(token) {
             ${o.giftCardCents ? `<div><dt>Tarjeta de regalo ${esc(o.giftCardCode || '')}</dt><dd>− ${dinero(o.giftCardCents, o.currency)}</dd></div><div class="wk-totales__total"><dt>${pagado ? 'Pagado' : 'A pagar'}</dt><dd>${dinero(o.amountDueCents, o.currency)}</dd></div>` : ''}
           </dl>
         </div>
+        ${/^Agencia DAC /.test(o.shippingAddress ?? '') ? `<div class="wk-pedido__caja"><strong>Retirás en</strong><p>${esc(o.shippingAddress.replace(/ \(n\.º \d+\)/, ''))}</p></div>` : ''}
         ${o.pickupAddress || o.pickupTime ? `<div class="wk-pedido__caja"><strong>Retiro</strong><p>${esc([o.pickupAddress, o.pickupTime].filter(Boolean).join(' · '))}</p></div>` : ''}
         ${o.customFields?.length ? `<div class="wk-pedido__caja">${o.customFields.map((c) => `<p><strong>${esc(c.label)}:</strong> ${esc(c.value)}</p>`).join('')}</div>` : ''}
         ${o.shipments?.length ? `<div class="wk-pedido__caja"><strong>Tu envío</strong>${o.shipments.map((s) => `
